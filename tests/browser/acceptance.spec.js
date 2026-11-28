@@ -34,6 +34,8 @@ test.describe('healthy playground', () => {
       'Hello, Developer!',
     );
     await expectReady(page);
+    await expect(page.locator('#app-status')).toHaveAttribute('aria-live', 'polite');
+    await expect(page.locator('#db-status')).toHaveAttribute('aria-live', 'polite');
     await expect(page.locator('#info-node')).not.toHaveText('Loading…');
     await expect(page.locator('#counter')).toHaveText(/^\d+$/u);
 
