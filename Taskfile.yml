@@ -1,0 +1,150 @@
+version: '3'
+
+silent: true
+
+vars:
+  COMPOSE_CMD: '{{default "docker compose" .COMPOSE_CMD}}'
+  APP_URL: '{{default "http://127.0.0.1:3000" .APP_URL}}'
+
+tasks:
+  default:
+    desc: List project tasks and their execution contexts
+    cmds:
+      - task --list
+
+  setup:
+    desc: Install exact dependencies (development container)
+    preconditions:
+      - sh: test -f /.dockerenv || test -f /run/.containerenv
+        msg: task setup must run inside the development container
+      - sh: command -v pnpm >/dev/null 2>&1
+        msg: pnpm is provided by the development image
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  dev:
+    desc: Run the application in foreground watch mode (container)
+    cmds:
+      - pnpm run dev
+
+  start:
+    desc: Start the compiled application (container)
+    cmds:
+      - pnpm run start
+
+  build:
+    desc: Compile TypeScript to build/ (container)
+    cmds:
+      - pnpm run build
+
+  lint:
+    desc: Lint project sources without modifying them (container)
+    cmds:
+      - pnpm run lint
+
+  format:
+    desc: Format supported project files (container)
+    cmds:
+      - pnpm run format
+
+  format:check:
+    desc: Check formatting without modifying files (container/CI)
+    cmds:
+      - pnpm run format:check
+
+  typecheck:
+    desc: Type-check without producing output (container/CI)
+    cmds:
+      - pnpm run typecheck
+
+  test:
+    desc: Run deterministic unit tests (container/CI)
+    cmds:
+      - pnpm run test
+
+  test:integration:
+    desc: Run API tests against an isolated real MySQL (container/CI)
+    cmds:
+      - pnpm run test:integration
+
+  test:smoke:
+    desc: Run the isolated Docker Compose smoke test (Docker host/CI)
+    cmds:
+      - pnpm run test:smoke
+
+  test:doctor:
+    desc: Run Doctor success and failure fixtures (container/CI)
+    cmds:
+      - pnpm run test:doctor
+
+  check:
+    desc: Run non-mutating local quality gates (container/CI)
+    deps: [lint, format:check, typecheck, test, build]
+
+  doctor:
+    desc: Diagnose the current context without cross-context orchestration
+    cmds:
+      - |
+        if test -f /.dockerenv || test -f /run/.containerenv; then
+          task doctor:container
+        else
+          task doctor:host
+        fi
+
+  doctor:host:
+    desc: Diagnose this WSL/Linux host (host; use host.ps1 on Windows)
+    cmds:
+      - bash scripts/doctor/host.sh {{.CLI_ARGS}}
+
+  doctor:container:
+    desc: Diagnose the current development container
+    cmds:
+      - bash scripts/doctor/container.sh {{.CLI_ARGS}}
+
+  doctor:app:
+    desc: Diagnose a running application without host database credentials
+    env:
+      APP_URL: '{{.APP_URL}}'
+    cmds:
+      - pnpm exec tsx scripts/doctor/application.ts {{.CLI_ARGS}}
+
+  doctor:workflow:
+    desc: Diagnose Git, SSH, and signing in the current context
+    cmds:
+      - bash scripts/doctor/workflow.sh {{.CLI_ARGS}}
+
+  doctor:report:
+    desc: Merge compatible local Doctor reports and flag missing contexts
+    cmds:
+      - pnpm exec tsx scripts/doctor/report.ts {{.CLI_ARGS}}
+
+  compose:config:
+    desc: Validate the Compose model (container host)
+    cmds:
+      - '{{.COMPOSE_CMD}} --file compose.yml config'
+
+  compose:status:
+    desc: Show the project Compose services (container host)
+    cmds:
+      - '{{.COMPOSE_CMD}} --file compose.yml ps'
+
+  compose:logs:
+    desc: Show bounded recent Compose logs (container host)
+    cmds:
+      - '{{.COMPOSE_CMD}} --file compose.yml logs --tail=200 {{.CLI_ARGS}}'
+
+  compose:stop:
+    desc: Stop services while preserving containers and data (container host)
+    cmds:
+      - '{{.COMPOSE_CMD}} --file compose.yml stop'
+
+  compose:down:
+    desc: Remove project containers/network while preserving named volumes
+    cmds:
+      - '{{.COMPOSE_CMD}} --file compose.yml down --remove-orphans'
+
+  clean:
+    desc: Remove only regenerable local build, coverage, and TypeScript output
+    cmds:
+      - find build coverage -depth -delete 2>/dev/null || true
+      - find . -maxdepth 1 -type f -name '*.tsbuildinfo' -delete
