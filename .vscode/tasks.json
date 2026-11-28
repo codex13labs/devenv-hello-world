@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "project: check",
+      "type": "shell",
+      "command": "task check",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "project: dev",
+      "type": "shell",
+      "command": "task dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "doctor: current context",
+      "type": "shell",
+      "command": "task doctor",
+      "problemMatcher": []
+    }
+  ]
+}

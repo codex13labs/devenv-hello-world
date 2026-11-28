@@ -1,0 +1,8 @@
+{
+  "eslint.useFlatConfig": true,
+  "files.exclude": {
+    "build": true,
+    "coverage": true
+  },
+  "typescript.tsdk": "node_modules/typescript/lib"
+}
