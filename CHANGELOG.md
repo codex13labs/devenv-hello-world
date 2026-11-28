@@ -26,8 +26,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Known limitations
 
-- Real VS Code GUI/SSH forwarding, browser/watch interaction, Windows Native,
-  remote CI, and GitHub **Verified** presentation require owner acceptance.
+- Real VS Code GUI/SSH forwarding, browser rendering, and Windows Native host
+  behavior require owner acceptance. CLI watch behavior, remote CI, and the
+  published commit's GitHub **Verified** status were exercised successfully.
 - Stable `v0.1.0` is intentionally withheld until those release gates pass.
 
 [0.1.0-rc.1]: https://github.com/codex13labs/devenv-hello-world/releases/tag/v0.1.0-rc.1

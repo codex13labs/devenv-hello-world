@@ -2,16 +2,16 @@
 
 ## Verified profiles
 
-| Layer                   | Result  | Verified detail                                                          |
-| ----------------------- | ------- | ------------------------------------------------------------------------ |
-| WSL/Linux host          | PASS    | Debian 13.6, WSL 2 kernel 6.18.33.2, x86_64                              |
-| Docker build/runtime    | PASS    | Engine 29.7.2; pinned image build and non-root runtime                   |
-| Docker Compose          | PASS    | Compose 5.5.0; health, network, persistence, outage/recovery             |
-| Dev Container CLI       | PASS    | CLI 0.89.0 headless lifecycle, setup, exec, cleanup                      |
-| Podman build/runtime    | PASS    | rootless Podman 5.4.2; non-root development image                        |
-| Podman Compose          | PASS    | podman-compose 1.3.0; database health, DNS, DB port, cleanup             |
-| VS Code GUI integration | NOT RUN | workspace/config exist; GUI attach and forwarding need manual evidence   |
-| Windows Native          | NOT RUN | PowerShell syntax runs in CI design; no local Windows execution evidence |
+| Layer                   | Result  | Verified detail                                                         |
+| ----------------------- | ------- | ----------------------------------------------------------------------- |
+| WSL/Linux host          | PASS    | Debian 13.6, WSL 2 kernel 6.18.33.2, x86_64                             |
+| Docker build/runtime    | PASS    | Engine 29.7.2; pinned image build and non-root runtime                  |
+| Docker Compose          | PASS    | Compose 5.5.0; health, network, persistence, outage/recovery            |
+| Dev Container CLI       | PASS    | CLI 0.89.0 headless lifecycle, setup, exec, cleanup                     |
+| Podman build/runtime    | PASS    | rootless Podman 5.4.2; non-root development image                       |
+| Podman Compose          | PASS    | podman-compose 1.3.0; database health, DNS, DB port, cleanup            |
+| VS Code GUI integration | NOT RUN | workspace/config exist; GUI attach and forwarding need manual evidence  |
+| Windows Native          | PARTIAL | PowerShell parsed on a Windows 2025 CI runner; host behavior is NOT RUN |
 
 Docker is the primary v0.1 engine. Podman is best-effort: the `Containerfile`
 build and actual Compose services work in the tested rootless environment, but
@@ -29,8 +29,8 @@ no implicit short-name search policy.
   extension-host placement, port forwarding, or SSH-agent forwarding.
 - Host CLI HTTP checks do not certify visual browser rendering or accessibility.
 - Windows PowerShell 5.1/7 behavior is not claimed until run on Windows Native.
-- GitHub Actions configuration can be validated locally, but its remote status
-  is unknown until a pushed workflow finishes.
+- GitHub Actions run `46165125942` passed the quality, Compose, Dev Container,
+  and Windows PowerShell jobs on the published `main` revision.
 - Local SSH signature verification is distinct from GitHub's **Verified** badge.
 - Doctor does not infer that a configured nonempty name/email is the owner's
   intended public identity.

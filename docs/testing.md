@@ -46,14 +46,16 @@ named interface, not to a similar GUI or operating system.
 | AT-19/20 | PASS    | DB stop yielded live 200 and ready 503; restart restored ready 200                        |
 | AT-21/22 | PASS    | disposable branch, signed commit, and local cryptographic verification succeeded          |
 | AT-23    | PASS    | Signed `main` was pushed explicitly and its remote hash matched the local hash            |
-| AT-24    | BLOCKED | GitHub **Verified** display requires observation after publication                        |
+| AT-24    | PASS    | GitHub API reports the published signed `main` commit as cryptographically verified       |
 | AT-25    | PASS    | Fresh published clone completed frozen setup and all deterministic quality gates          |
 | AT-26    | PASS    | ordinary down/up reused the named database volume                                         |
 | AT-27    | PASS    | isolated volume removal reset only the disposable test counter                            |
 | AT-28    | PASS    | controlled Doctor failures produced accurate status and left no owned resources           |
 
-Entries that depend on publication are updated in the ignored review package;
-the tracked matrix intentionally does not pretend future remote evidence.
+GitHub Actions run `46165125942` passed all four jobs for quality, Docker
+Compose, the Dev Container lifecycle, and Windows PowerShell parsing. The
+ignored review package records final reference and release-tag evidence that
+is necessarily produced after the tracked release commit.
 
 ## Manual release checklist
 
