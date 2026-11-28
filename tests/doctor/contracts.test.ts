@@ -7,7 +7,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   DoctorReporter,
   REPOSITORY_ROOT,
+  buildDoctorSummary,
   sanitizeEvidence,
+  validateDoctorReportSemantics,
+  type Catalog,
+  type CheckResult,
   type DoctorReport,
 } from '../../scripts/doctor/lib/report.js';
 
@@ -89,6 +93,40 @@ describe('Doctor contracts', () => {
     const incomplete = await DoctorReporter.create('workflow', 'workflow');
     incomplete.record('WF-001', 'SKIP', 'controlled dependency skip');
     expect((await incomplete.finish(incompleteOutput)).exitCode).toBe(2);
+  });
+
+  it('rejects semantically incompatible aggregation evidence', async () => {
+    const catalog = (await readJson('scripts/doctor/catalog/checks.json')) as Catalog;
+    const check: CheckResult = {
+      id: 'APP-001',
+      status: 'PASS',
+      required: true,
+      evidence: 'fixture',
+      remediation: 'fixture',
+      durationMs: 0,
+    };
+    const report: DoctorReport = {
+      schemaVersion: '1.0.0',
+      toolVersion: '0.1.0',
+      runId: 'fixture-run',
+      timestamp: new Date().toISOString(),
+      repoRevision: 'a'.repeat(40),
+      context: 'host',
+      profile: 'windows-native',
+      engine: null,
+      checks: [check, check],
+      summary: buildDoctorSummary([check]),
+      exitCode: 0,
+    };
+
+    const errors = validateDoctorReportSemantics(report, catalog, 'a'.repeat(40));
+    expect(errors).toContain('report contains duplicate diagnostic identifiers');
+    expect(errors).toContain('APP-001 is incompatible with context host');
+    expect(errors).toContain('APP-001 is incompatible with profile windows-native');
+    expect(errors).toContain('summary counts do not match checks');
+    expect(
+      errors.some((error) => error.startsWith('report is missing catalog checks:')),
+    ).toBe(true);
   });
 
   it('returns exit 3 for an unsupported Bash invocation', () => {

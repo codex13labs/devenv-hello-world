@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, '../..');
 describe('public task contract', () => {
   it('keeps the Docker-host smoke task independent of host pnpm', async () => {
     const taskfile = await readFile(resolve(root, 'Taskfile.yml'), 'utf8');
-    const smokeTask = taskfile.match(/  test:smoke:\n(?<body>(?:    .*\n)+)/u);
+    const smokeTask = taskfile.match(/ {2}test:smoke:\n(?<body>(?: {4}.*\n)+)/u);
 
     expect(smokeTask?.groups?.body).toContain('bash scripts/smoke/compose.sh');
     expect(smokeTask?.groups?.body).not.toContain('pnpm');
