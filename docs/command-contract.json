@@ -61,6 +61,15 @@
       "exit": "0 only when the first-contribution JSON structure is valid"
     },
     {
+      "command": "task acceptance:collect",
+      "context": "windows-or-wsl-linux-host",
+      "runtime": "powershell-on-windows-bash-elsewhere",
+      "shell": "platform-dispatch",
+      "mutates": true,
+      "exit": "nonzero only when the sanitized evidence file cannot be written",
+      "notes": "records selected versions and revision; never records environment variables, host name, account name, keys, or tokens"
+    },
+    {
       "command": "task doctor",
       "context": "windows-or-wsl-linux-host-or-development-container",
       "runtime": "powershell-on-windows-bash-elsewhere",

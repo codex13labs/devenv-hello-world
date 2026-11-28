@@ -104,6 +104,14 @@ tasks:
     cmds:
       - node scripts/labs/validate-first-contribution.mjs {{.CLI_ARGS}}
 
+  acceptance:collect:
+    desc: Collect sanitized host versions for the manual acceptance package
+    cmds:
+      - cmd: powershell -NoProfile -File scripts/acceptance/collect.ps1 {{.CLI_ARGS}}
+        platforms: [windows]
+      - cmd: bash scripts/acceptance/collect.sh {{.CLI_ARGS}}
+        platforms: [linux, darwin]
+
   check:
     desc: Run non-mutating local quality gates (container/CI)
     deps: [lint, format:check, typecheck, test, build]
