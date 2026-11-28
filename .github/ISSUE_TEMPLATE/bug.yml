@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible defect in the reference project
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, private keys, tokens, `.env` files, raw SSH output, or unsanitized diagnostics.
+  - type: input
+    id: revision
+    attributes:
+      label: Revision
+      description: Commit hash or release tag where the problem occurs.
+    validations:
+      required: true
+  - type: dropdown
+    id: context
+    attributes:
+      label: Context
+      options:
+        - WSL/Linux host
+        - Windows Native host
+        - Development container
+        - Docker Compose application
+        - Podman Compose application
+        - Git or SSH workflow
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest safe sequence that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include only sanitized evidence and stable Doctor identifiers.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed credentials, tokens, personal paths, and personal data.
+          required: true
+        - label: I searched existing issues.
+          required: true
