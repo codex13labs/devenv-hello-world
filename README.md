@@ -23,30 +23,76 @@ reported separately.
 
 ## Quick start
 
-1. Fork the repository if you want to publish exercise commits, then clone it
-   over SSH.
-2. Run the host diagnostic directly:
+Fork the repository first if you plan to publish exercise commits. Public Git
+history exposes the configured author identity; a GitHub `noreply` address is a
+valid privacy choice. Clone your fork, or clone the canonical read-only source:
+
+```bash
+git clone git@github.com:codex13labs/devenv-hello-world.git
+cd devenv-hello-world
+```
+
+Then:
+
+1. Run the host diagnostic. WSL/Linux uses Bash:
 
    ```bash
    bash scripts/doctor/host.sh
    ```
 
-3. Open `devenv-hello-world.code-workspace` in VS Code and choose **Reopen in
-   Container**.
-4. In the container, run:
+   Windows Native uses Windows PowerShell 5.1 or PowerShell 7 without changing
+   the machine execution policy globally:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/doctor/host.ps1
+   ```
+
+   The process-scoped `Bypass` applies only to this command. Follow your
+   organization's policy if script execution is managed.
+
+2. Open `devenv-hello-world.code-workspace` in VS Code and choose **Reopen in
+   Container**. Opening the repository folder directly is also supported.
+3. In the container, verify the context and start watch mode:
 
    ```bash
-   task setup
    task doctor:container
    task dev
    ```
 
-5. Open the forwarded port `3000`, then run `task doctor:app` and `task check`
-   in a second terminal.
+4. Open forwarded port `3000`. In a second container terminal run:
 
-The implementation is introduced incrementally. Commands shown above become
-available at their corresponding signed learning checkpoints; use the latest
-release candidate for the complete flow.
+   ```bash
+   task doctor:app
+   task check
+   task test:integration
+   ```
+
+5. Stop the foreground app with <kbd>Ctrl</kbd>+<kbd>C</kbd>. Closing VS Code
+   uses `stopCompose`; `task compose:down` on the host removes project
+   containers and its network while preserving the named database volume.
+
+`task setup` is run automatically after the Dev Container is created and may be
+repeated safely. Watch mode restarts the server after a source edit; browser
+reload remains manual.
+
+## Everyday commands
+
+| Command                   | Run from                   | Purpose                                      |
+| ------------------------- | -------------------------- | -------------------------------------------- |
+| `task`                    | container or equipped host | List commands and contexts                   |
+| `task setup`              | container                  | Frozen dependency installation               |
+| `task dev` / `task start` | container                  | Watch source / run compiled app              |
+| `task check`              | container                  | Format check, lint, types, unit tests, build |
+| `task test:integration`   | isolated stack container   | Real MySQL tests                             |
+| `task test:smoke`         | Docker host                | Owned end-to-end Compose smoke test          |
+| `task doctor:*`           | named context              | Non-destructive diagnostics                  |
+| `task compose:stop`       | container host             | Stop and preserve containers/data            |
+| `task compose:down`       | container host             | Remove containers/network, preserve data     |
+| `task clean`              | repository                 | Remove build/coverage output, never reports  |
+
+See [development workflow](docs/development/workflow.md),
+[HTTP contracts](docs/architecture/http-api.md), and
+[diagnostics](docs/diagnostics/README.md) for exact behavior.
 
 ## Project principles
 
@@ -59,9 +105,12 @@ release candidate for the complete flow.
 
 ## Repository status
 
-Version `0.1.0` is under implementation. Stable release readiness requires
-real Docker, Dev Container, WSL/VS Code, signing, GitHub, and CI evidence. Until
-those gates are complete, release-candidate tags describe the verified scope.
+Version `0.1.0` is a release candidate. Docker, the headless Dev Container
+lifecycle, application, MySQL, diagnostics, and local signing are verified on
+the available WSL 2 environment. Real VS Code GUI/agent forwarding, Windows
+Native execution, remote CI, GitHub Verified display, and Podman compose are
+separate gates. Until those are evidenced, the signed `v0.1.0-rc.1` tag—not a
+stable tag—describes the verified scope.
 
 ## License
 
