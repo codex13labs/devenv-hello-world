@@ -103,6 +103,7 @@ jobs:
     timeout-minutes: 20
     env:
       COMPOSE_PROJECT_NAME: ci-devcontainer-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPOSE_BAKE: 'false'
       DEVCONTAINER_LABEL: devenv.hw.ci=${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out source
