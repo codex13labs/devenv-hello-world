@@ -91,8 +91,9 @@ reload remains manual.
 | `task clean`              | repository                 | Remove build/coverage output, never reports  |
 
 See [development workflow](docs/development/workflow.md),
-[HTTP contracts](docs/architecture/http-api.md), and
-[diagnostics](docs/diagnostics/README.md) for exact behavior.
+[HTTP contracts](docs/architecture/http-api.md),
+[diagnostics](docs/diagnostics/README.md), and the
+[learning labs](labs/README.md) for exact behavior.
 
 ## Project principles
 
@@ -108,9 +109,11 @@ See [development workflow](docs/development/workflow.md),
 Version `0.1.0` is a release candidate. Docker, the headless Dev Container
 lifecycle, application, MySQL, diagnostics, and local signing are verified on
 the available WSL 2 environment. Real VS Code GUI/agent forwarding, Windows
-Native execution, remote CI, GitHub Verified display, and Podman compose are
-separate gates. Until those are evidenced, the signed `v0.1.0-rc.1` tag—not a
-stable tag—describes the verified scope.
+Native execution, remote CI, and GitHub Verified display are separate gates.
+Rootless Podman build and Compose runtime are verified independently, while
+Podman-backed Dev Containers remain untested. Until the manual gates are
+evidenced, the signed `v0.1.0-rc.1` tag—not a stable tag—describes the verified
+scope.
 
 ## License
 
