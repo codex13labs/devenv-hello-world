@@ -119,6 +119,14 @@ jobs:
       - name: Install pinned Dev Container CLI
         run: npm install --global @devcontainers/cli@0.89.0
 
+      - name: Prepare isolated dependency volume for runner UID remapping
+        run: |
+          docker compose --file compose.yml up --detach --wait --build db dev
+          docker compose --file compose.yml exec -T --user root dev \
+            chown --recursive "$(id -u):$(id -g)" \
+            /workspaces/devenv-hello-world/node_modules
+          docker compose --file compose.yml down --remove-orphans
+
       - name: Build and start Dev Container
         run: |
           devcontainer up \
