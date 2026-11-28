@@ -116,7 +116,7 @@ jobs:
           node-version: 26.13.1
 
       - name: Install pinned Dev Container CLI
-        run: npm install --global @devcontainers/cli@0.91.0
+        run: npm install --global @devcontainers/cli@0.89.0
 
       - name: Build and start Dev Container
         run: |

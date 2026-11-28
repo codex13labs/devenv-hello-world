@@ -7,13 +7,13 @@ remain manual unless those exact interfaces are used.
 
 ## Automated gates
 
-| Command                 | Coverage                                             | Expected context      |
-| ----------------------- | ---------------------------------------------------- | --------------------- |
-| `task check`            | format, lint, types, unit tests, build               | development container |
-| `task test:doctor`      | report contracts, redaction, failure semantics       | development container |
-| `task test:integration` | API, MySQL, concurrency, readiness                   | isolated test stack   |
-| `task test:smoke`       | build, health, counter, outage/recovery, persistence | Docker host           |
-| `task compose:config`   | resolved Compose model                               | container host        |
+| Command                 | Coverage                                              | Expected context      |
+| ----------------------- | ----------------------------------------------------- | --------------------- |
+| `task check`            | format, lint, types, unit tests, build                | development container |
+| `task test:doctor`      | report contracts, redaction, failure semantics        | development container |
+| `task test:integration` | API, MySQL, concurrency, readiness                    | isolated test stack   |
+| `task test:smoke`       | development runtime, health, counter, and persistence | Docker host           |
+| `task compose:config`   | resolved Compose model                                | container host        |
 
 The smoke script generates a unique Compose project name, binds the app to an
 ephemeral loopback port, and uses a trap to remove only its own containers,

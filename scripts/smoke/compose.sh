@@ -26,8 +26,7 @@ trap cleanup EXIT INT TERM
 printf 'Smoke project: %s\n' "$project"
 compose up --detach --wait --build db dev
 compose exec -T dev task setup
-compose exec -T dev task build
-compose exec -T --detach dev task start
+compose exec -T --detach dev task dev
 
 for _attempt in $(seq 1 30); do
   if compose exec -T dev curl --fail --silent --max-time 2 \
