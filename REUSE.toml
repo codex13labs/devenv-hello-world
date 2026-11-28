@@ -1,0 +1,50 @@
+version = 1
+SPDX-PackageName = "devenv-hello-world"
+SPDX-PackageSupplier = "Organization: Luczak Consulting P.S.A."
+SPDX-PackageDownloadLocation = "https://github.com/codex13labs/devenv-hello-world"
+
+[[annotations]]
+path = [
+  "**/*.md",
+  "docs/**",
+  "labs/**",
+  ".github/ISSUE_TEMPLATE/**",
+  ".github/PULL_REQUEST_TEMPLATE.md",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Luczak Consulting P.S.A."
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = [
+  ".devcontainer/**",
+  ".github/dependabot.yml",
+  ".github/workflows/**",
+  ".vscode/**",
+  "database/**",
+  "public/**",
+  "scripts/**",
+  "src/**",
+  "tasks/**",
+  "tests/**",
+  ".dockerignore",
+  ".editorconfig",
+  ".env.example",
+  ".gitattributes",
+  ".gitignore",
+  ".prettierignore",
+  ".prettierrc.json",
+  "AGENTS.md",
+  "Containerfile",
+  "Taskfile.yml",
+  "compose.yml",
+  "devenv-hello-world.code-workspace",
+  "eslint.config.js",
+  "package.json",
+  "pnpm-lock.yaml",
+  "tsconfig.json",
+  "vitest.config.ts",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Luczak Consulting P.S.A."
+SPDX-License-Identifier = "MIT"
