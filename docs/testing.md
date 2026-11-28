@@ -28,7 +28,7 @@ named interface, not to a similar GUI or operating system.
 
 | ID       | Status  | Evidence / boundary                                                                       |
 | -------- | ------- | ----------------------------------------------------------------------------------------- |
-| AT-01    | BLOCKED | Canonical remote was empty before publication; fresh SSH clone is repeated after push     |
+| AT-01    | PASS    | Fresh SSH clone of the published canonical `main` completed successfully                  |
 | AT-02    | NOT RUN | VS Code workspace file validated, but no GUI session was controlled                       |
 | AT-03    | PASS    | Dev Container CLI 0.89.0 built, started, executed in, and removed an isolated lifecycle   |
 | AT-04    | PASS    | `pnpm install --frozen-lockfile` succeeded without host Node as a prerequisite            |
@@ -45,9 +45,9 @@ named interface, not to a similar GUI or operating system.
 | AT-17/18 | PASS    | ordinary and no-cache Docker image builds completed                                       |
 | AT-19/20 | PASS    | DB stop yielded live 200 and ready 503; restart restored ready 200                        |
 | AT-21/22 | PASS    | disposable branch, signed commit, and local cryptographic verification succeeded          |
-| AT-23    | BLOCKED | Intended signed refs are pushed explicitly during release finalization                    |
+| AT-23    | PASS    | Signed `main` was pushed explicitly and its remote hash matched the local hash            |
 | AT-24    | BLOCKED | GitHub **Verified** display requires observation after publication                        |
-| AT-25    | BLOCKED | Repeated from a fresh clone after publication                                             |
+| AT-25    | PASS    | Fresh published clone completed frozen setup and all deterministic quality gates          |
 | AT-26    | PASS    | ordinary down/up reused the named database volume                                         |
 | AT-27    | PASS    | isolated volume removal reset only the disposable test counter                            |
 | AT-28    | PASS    | controlled Doctor failures produced accurate status and left no owned resources           |
