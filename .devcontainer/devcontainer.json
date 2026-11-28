@@ -1,0 +1,31 @@
+{
+  "name": "Codex 13 Labs: devenv-hello-world",
+  "dockerComposeFile": "../compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/devenv-hello-world",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "node",
+  "updateRemoteUserUID": true,
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Developer playground",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "task setup",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-containers"
+      ],
+      "settings": {
+        "dev.containers.copyGitConfig": true,
+        "remote.autoForwardPorts": false,
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}
