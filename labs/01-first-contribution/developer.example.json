@@ -1,0 +1,6 @@
+{
+  "displayName": "Example Developer",
+  "message": "My reproducible environment is ready.",
+  "environment": "wsl",
+  "ready": false
+}
