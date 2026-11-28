@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/common.sh
+# shellcheck source=scripts/doctor/lib/common.sh
 source "${script_dir}/lib/common.sh"
 
 if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
@@ -121,13 +121,13 @@ if command -v git >/dev/null 2>&1; then
   doctor_record GIT-001 PASS "$(git --version)"
   git_version="$(git version | awk '{print $3}')"
   doctor_record GIT-002 PASS "Git ${git_version}"
-  [[ -n "$(git config --get user.name || true)" ]] && doctor_record GIT-003 PASS 'Author name is configured' || doctor_record GIT-003 FAIL 'Author name is missing'
-  [[ -n "$(git config --get user.email || true)" ]] && doctor_record GIT-004 PASS 'Author email is configured (correctness not inferred)' || doctor_record GIT-004 FAIL 'Author email is missing'
+  if [[ -n "$(git config --get user.name || true)" ]]; then doctor_record GIT-003 PASS 'Author name is configured'; else doctor_record GIT-003 FAIL 'Author name is missing'; fi
+  if [[ -n "$(git config --get user.email || true)" ]]; then doctor_record GIT-004 PASS 'Author email is configured (correctness not inferred)'; else doctor_record GIT-004 FAIL 'Author email is missing'; fi
   commit_sign="$(git config --bool --get commit.gpgsign 2>/dev/null || true)"
   tag_sign="$(git config --bool --get tag.gpgSign 2>/dev/null || true)"
-  [[ "$commit_sign" == true && "$tag_sign" == true ]] && doctor_record GIT-005 PASS 'Commit and tag signing are enabled' || doctor_record GIT-005 FAIL 'Both commit.gpgsign and tag.gpgSign must be true'
-  [[ "$(git config --get gpg.format || true)" == ssh ]] && doctor_record GIT-006 PASS 'SSH signature format is configured' || doctor_record GIT-006 FAIL 'gpg.format is not ssh'
-  [[ -n "$(git config --get user.signingkey || true)" ]] && doctor_record GIT-007 PASS 'A public signing identity is configured' || doctor_record GIT-007 FAIL 'user.signingkey is missing'
+  if [[ "$commit_sign" == true && "$tag_sign" == true ]]; then doctor_record GIT-005 PASS 'Commit and tag signing are enabled'; else doctor_record GIT-005 FAIL 'Both commit.gpgsign and tag.gpgSign must be true'; fi
+  if [[ "$(git config --get gpg.format || true)" == ssh ]]; then doctor_record GIT-006 PASS 'SSH signature format is configured'; else doctor_record GIT-006 FAIL 'gpg.format is not ssh'; fi
+  if [[ -n "$(git config --get user.signingkey || true)" ]]; then doctor_record GIT-007 PASS 'A public signing identity is configured'; else doctor_record GIT-007 FAIL 'user.signingkey is missing'; fi
 else
   for id in GIT-001 GIT-002 GIT-003 GIT-004 GIT-005 GIT-006 GIT-007; do doctor_record "$id" FAIL 'Git is unavailable'; done
 fi
@@ -173,12 +173,13 @@ if command -v docker >/dev/null 2>&1; then
     doctor_record DKR-002 PASS 'Docker server is reachable'
     doctor_record DKR-003 PASS 'Docker server access succeeded without sudo'
     DOCTOR_ENGINE="docker $(docker version --format '{{.Server.Version}}' 2>/dev/null || true)"
+    export DOCTOR_ENGINE
   else
     doctor_record DKR-002 FAIL 'Docker server is not reachable'
     doctor_record DKR-003 SKIP 'Docker server prerequisite failed'
   fi
   context="$(docker context show 2>/dev/null || true)"
-  [[ -n "$context" ]] && doctor_record DKR-004 PASS "Docker context ${context}" || doctor_record DKR-004 FAIL 'Docker context is not observable'
+  if [[ -n "$context" ]]; then doctor_record DKR-004 PASS "Docker context ${context}"; else doctor_record DKR-004 FAIL 'Docker context is not observable'; fi
   if docker compose version >/dev/null 2>&1; then doctor_record DKR-005 PASS "$(docker compose version)"; else doctor_record DKR-005 FAIL 'Docker Compose v2 is unavailable'; fi
   if docker buildx version >/dev/null 2>&1; then doctor_record DKR-006 PASS "$(docker buildx version | head -n 1)"; else doctor_record DKR-006 WARN 'Buildx is unavailable'; fi
   if docker compose --file "$DOCTOR_ROOT/compose.yml" config --quiet >/dev/null 2>&1; then doctor_record DKR-007 PASS 'Committed Compose model is valid'; else doctor_record DKR-007 FAIL 'Committed Compose model is invalid'; fi
@@ -203,6 +204,8 @@ else
   find "$active_temp" -depth -delete
   active_temp=""
 
+  # The single-quoted program intentionally expands variables inside the disposable container.
+  # shellcheck disable=SC2016
   if timeout "$DOCTOR_TIMEOUT_SECONDS" docker run --rm "$probe_image" sh -c 'p=$(mktemp /tmp/probe.XXXXXX) && printf "#!/bin/sh\nexit 0\n" > "$p" && chmod 700 "$p" && "$p"' >/dev/null 2>&1; then
     doctor_record DKR-010 PASS 'Container /tmp supported write, permission change, and execution'
   else

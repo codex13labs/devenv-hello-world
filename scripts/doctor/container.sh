@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/common.sh
+# shellcheck source=scripts/doctor/lib/common.sh
 source "${script_dir}/lib/common.sh"
 
 doctor_init container container "$@"
@@ -32,10 +32,10 @@ if getent hosts db >/dev/null 2>&1; then doctor_record CNT-010 PASS 'Database se
 if timeout "$DOCTOR_TIMEOUT_SECONDS" nc -z db 3306 >/dev/null 2>&1; then doctor_record CNT-011 PASS 'Database TCP port is reachable'; else doctor_record CNT-011 FAIL 'Database TCP port is unreachable'; fi
 
 node_version="$(node --version 2>/dev/null || true)"
-[[ "$node_version" == v26.* ]] && doctor_record RTM-001 PASS "Node.js ${node_version}" || doctor_record RTM-001 FAIL "Expected Node.js 26, found ${node_version:-missing}"
+if [[ "$node_version" == v26.* ]]; then doctor_record RTM-001 PASS "Node.js ${node_version}"; else doctor_record RTM-001 FAIL "Expected Node.js 26, found ${node_version:-missing}"; fi
 pnpm_version="$(pnpm --version 2>/dev/null || true)"
-[[ "$pnpm_version" == 12.23.0 ]] && doctor_record RTM-002 PASS "pnpm ${pnpm_version}" || doctor_record RTM-002 FAIL "Expected pnpm 12.23.0, found ${pnpm_version:-missing}"
-if [[ -x "$DOCTOR_ROOT/node_modules/.bin/tsc" ]]; then doctor_record RTM-003 PASS "$($DOCTOR_ROOT/node_modules/.bin/tsc --version)"; else doctor_record RTM-003 FAIL 'Project TypeScript executable is unavailable'; fi
+if [[ "$pnpm_version" == 12.23.0 ]]; then doctor_record RTM-002 PASS "pnpm ${pnpm_version}"; else doctor_record RTM-002 FAIL "Expected pnpm 12.23.0, found ${pnpm_version:-missing}"; fi
+if [[ -x "$DOCTOR_ROOT/node_modules/.bin/tsc" ]]; then doctor_record RTM-003 PASS "$("$DOCTOR_ROOT/node_modules/.bin/tsc" --version)"; else doctor_record RTM-003 FAIL 'Project TypeScript executable is unavailable'; fi
 if command -v task >/dev/null 2>&1; then doctor_record RTM-004 PASS "Task $(task --version | head -n 1)"; else doctor_record RTM-004 FAIL 'Task is unavailable'; fi
 if pnpm --dir "$DOCTOR_ROOT" install --frozen-lockfile --offline >/dev/null 2>&1; then doctor_record RTM-005 PASS 'Frozen dependency graph is present in the local store'; else doctor_record RTM-005 FAIL 'Frozen offline dependency verification failed'; fi
 
@@ -100,7 +100,7 @@ if [[ -n "${DATABASE_HOST:-}" && -n "${DATABASE_USER:-}" && -n "${DATABASE_PASSW
     doctor_record DB-001 PASS 'Authenticated database connection succeeded'
     doctor_record DB-002 PASS 'SELECT 1 completed'
     table_count="$(timeout "$DOCTOR_TIMEOUT_SECONDS" mysql "${mysql_base[@]}" --execute="SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'counters'" 2>/dev/null || true)"
-    [[ "$table_count" == 1 ]] && doctor_record DB-003 PASS 'Expected counters table exists' || doctor_record DB-003 FAIL 'Expected counters table is absent'
+    if [[ "$table_count" == 1 ]]; then doctor_record DB-003 PASS 'Expected counters table exists'; else doctor_record DB-003 FAIL 'Expected counters table is absent'; fi
   else
     doctor_record DB-001 FAIL 'Authenticated database connection failed'
     doctor_record DB-002 SKIP 'Database connection prerequisite failed'

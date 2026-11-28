@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/common.sh
+# shellcheck source=scripts/doctor/lib/common.sh
 source "${script_dir}/lib/common.sh"
 
 if [[ -f /.dockerenv || -f /run/.containerenv ]]; then runtime_context='container'; else runtime_context='host'; fi
 doctor_init workflow workflow "$@"
-if [[ "$DOCTOR_OUTPUT_EXPLICIT" != true ]]; then DOCTOR_OUTPUT="dist/doctor/workflow-${runtime_context}.json"; fi
+if [[ "$DOCTOR_OUTPUT_EXPLICIT" != true ]]; then export DOCTOR_OUTPUT="dist/doctor/workflow-${runtime_context}.json"; fi
 
 probe_dir=""
 cleanup_workflow() {

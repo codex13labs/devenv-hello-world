@@ -81,6 +81,8 @@ doctor_init() {
   DOCTOR_RESULTS="$(mktemp "${TMPDIR:-/tmp}/devenv-doctor-results.XXXXXX")"
   DOCTOR_REPORT_TMP="$(mktemp "${TMPDIR:-/tmp}/devenv-doctor-report.XXXXXX")"
   DOCTOR_RUN_ID="$(date -u +%Y%m%d%H%M%S)-$$-${DOCTOR_CONTEXT}"
+  export DOCTOR_CONTEXT DOCTOR_PROFILE DOCTOR_STRICT DOCTOR_OFFLINE DOCTOR_ACTIVE
+  export DOCTOR_PRINT_JSON DOCTOR_OUTPUT DOCTOR_OUTPUT_EXPLICIT DOCTOR_RUN_ID
   trap doctor_cleanup EXIT INT TERM
 
   printf 'DevEnv Doctor %s · context=%s · profile=%s\n' \
