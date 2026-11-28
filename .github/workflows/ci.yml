@@ -119,20 +119,28 @@ jobs:
       - name: Install pinned Dev Container CLI
         run: npm install --global @devcontainers/cli@0.89.0
 
-      - name: Prepare isolated dependency volume for runner UID remapping
-        run: |
-          docker compose --file compose.yml up --detach --wait --build db dev
-          docker compose --file compose.yml exec -T --user root dev \
-            chown --recursive "$(id -u):$(id -g)" \
-            /workspaces/devenv-hello-world/node_modules
-          docker compose --file compose.yml down --remove-orphans
-
       - name: Build and start Dev Container
         run: |
           devcontainer up \
             --workspace-folder . \
             --config .devcontainer/devcontainer.json \
-            --id-label "$DEVCONTAINER_LABEL"
+            --id-label "$DEVCONTAINER_LABEL" \
+            --skip-post-create
+
+      - name: Prepare dependencies for the remapped container user
+        run: |
+          container_ids="$(docker ps --quiet --filter "label=$DEVCONTAINER_LABEL")"
+          test "$(printf '%s\n' "$container_ids" | sed '/^$/d' | wc -l)" -eq 1
+          remote_uid="$(docker exec "$container_ids" id -u node)"
+          remote_gid="$(docker exec "$container_ids" id -g node)"
+          docker exec --user root "$container_ids" \
+            chown --recursive "$remote_uid:$remote_gid" \
+            /workspaces/devenv-hello-world/node_modules
+          devcontainer exec \
+            --workspace-folder . \
+            --config .devcontainer/devcontainer.json \
+            --id-label "$DEVCONTAINER_LABEL" \
+            task setup
 
       - name: Execute quality gate inside Dev Container
         run: |
