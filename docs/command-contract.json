@@ -44,6 +44,14 @@
       "notes": "does not require host Node.js or pnpm"
     },
     {
+      "command": "task lab:validate",
+      "context": "development-container",
+      "runtime": "node",
+      "shell": "container-shell",
+      "mutates": false,
+      "exit": "0 only when the first-contribution JSON structure is valid"
+    },
+    {
       "command": "task doctor",
       "context": "windows-or-wsl-linux-host-or-development-container",
       "runtime": "powershell-on-windows-bash-elsewhere",

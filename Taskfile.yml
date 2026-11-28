@@ -93,6 +93,12 @@ tasks:
     cmds:
       - pnpm run test:doctor
 
+  lab:validate:
+    desc: Validate the first-contribution JSON exercise (development container)
+    deps: [internal:require-container]
+    cmds:
+      - node scripts/labs/validate-first-contribution.mjs {{.CLI_ARGS}}
+
   check:
     desc: Run non-mutating local quality gates (container/CI)
     deps: [lint, format:check, typecheck, test, build]
