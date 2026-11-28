@@ -1,5 +1,5 @@
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import { resolve } from 'node:path';
 
 import { loadConfig, type AppConfig } from './config/runtime.js';
@@ -23,7 +23,9 @@ export async function buildApp(
     logger: options.logger ?? config.nodeEnv !== 'test',
     requestTimeout: config.requestTimeoutMs,
     connectionTimeout: config.requestTimeoutMs,
-    disableRequestLogging: config.nodeEnv === 'test',
+    logController: new LogController({
+      disableRequestLogging: config.nodeEnv === 'test',
+    }),
   });
 
   app.addHook('onRequest', async (_request, reply) => {

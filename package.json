@@ -11,7 +11,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "build": "tsc --project tsconfig.json",
+    "build": "tsc --project tsconfig.build.json",
     "dev": "tsx watch --clear-screen=false src/server.ts",
     "start": "node build/server.js",
     "lint": "eslint .",
