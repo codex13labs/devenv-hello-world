@@ -22,6 +22,7 @@ RUN apt-get update \
       netcat-openbsd \
       openssh-client \
       procps \
+      sudo \
       unzip \
     && npm install --global "pnpm@${PNPM_VERSION}" \
     && case "${TARGETARCH}" in \
@@ -43,6 +44,14 @@ RUN apt-get update \
 
 ENV PNPM_HOME=/home/node/.local/share/pnpm
 ENV PATH=${PNPM_HOME}:${PATH}
+
+COPY --chmod=0755 scripts/container/prepare-dependency-volume.sh \
+  /usr/local/sbin/prepare-dependency-volume
+RUN printf '%s\n' \
+      'node ALL=(root) NOPASSWD: /usr/local/sbin/prepare-dependency-volume' \
+      >/etc/sudoers.d/devenv-dependency-volume \
+    && chmod 0440 /etc/sudoers.d/devenv-dependency-volume \
+    && visudo --check --file=/etc/sudoers.d/devenv-dependency-volume
 
 WORKDIR /workspaces/devenv-hello-world
 RUN mkdir -p /workspaces/devenv-hello-world/node_modules \

@@ -13,7 +13,7 @@
       "onAutoForward": "notify"
     }
   },
-  "postCreateCommand": "task setup",
+  "postCreateCommand": "sudo --non-interactive /usr/local/sbin/prepare-dependency-volume && task setup",
   "customizations": {
     "vscode": {
       "extensions": [

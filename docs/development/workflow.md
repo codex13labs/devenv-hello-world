@@ -17,7 +17,8 @@ integration is not treated as evidence for the primary native-engine profile.
 1. Run the host Doctor from the host shell.
 2. Open `devenv-hello-world.code-workspace`.
 3. Reopen in Container. Compose starts MySQL, waits for health, creates the
-   non-root development container, and runs `task setup` with the frozen lock.
+   non-root development container, reconciles only the dependency-volume owner
+   after the remote UID update, and runs `task setup` with the frozen lock.
 4. Run `task doctor:container`, then `task dev`.
 5. Open forwarded port 3000. Save a TypeScript file to restart the server.
 
@@ -60,6 +61,12 @@ task doctor:workflow
 
 Doctor creates and verifies commits only in a disposable repository. It never
 changes the live branch, index, configuration, history, or remote refs.
+
+The Dev Container setup uses one narrowly scoped privileged helper to make the
+named `node_modules` volume owned by the possibly UID-adjusted `node` account.
+The helper is root-owned, accepts no arguments, changes only that known path,
+and is the only passwordless command allowed by its sudoers rule. Application,
+terminal, setup, and test processes remain non-root.
 
 ## Dependency and image updates
 
