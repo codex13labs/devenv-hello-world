@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Isolated real-Chromium acceptance for desktop/mobile rendering, persistent
+  interaction, network and database failures, recovery, keyboard focus, and
+  automated WCAG checks.
+- Nine full-resolution publication screenshots with Polish and English captions.
+- Polish Windows 11/WSL 2/VS Code owner acceptance procedure and sanitized
+  evidence collectors.
+- Machine-readable public command contract and observed resource measurements.
+
+### Changed
+
+- Host smoke testing no longer requires host Node.js or pnpm.
+- Windows Doctor verifies actual OpenSSH agent communication without treating
+  `SSH_AUTH_SOCK` or service state alone as proof.
+- Combined Doctor reports reject stale, malformed, semantically incomplete, or
+  cross-profile evidence.
+- The first-contribution exercise uses the container-owned Node.js validator.
+
 ## [0.1.0-rc.1] - 2026-11-28
 
 ### Added

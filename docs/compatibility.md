@@ -10,6 +10,7 @@
 | Dev Container CLI       | PASS    | CLI 0.89.0 headless lifecycle, setup, exec, cleanup                     |
 | Podman build/runtime    | PASS    | rootless Podman 5.4.2; non-root development image                       |
 | Podman Compose          | PASS    | podman-compose 1.3.0; database health, DNS, DB port, cleanup            |
+| Chromium browser        | PASS    | Playwright 1.64.1; UI, WCAG, persistence, outage/recovery               |
 | VS Code GUI integration | NOT RUN | workspace/config exist; GUI attach and forwarding need manual evidence  |
 | Windows Native          | PARTIAL | PowerShell parsed on a Windows 2025 CI runner; host behavior is NOT RUN |
 
@@ -27,7 +28,8 @@ no implicit short-name search policy.
   agent. Container signing checks are therefore incomplete there by design.
 - A Dev Container CLI lifecycle does not certify VS Code GUI attachment,
   extension-host placement, port forwarding, or SSH-agent forwarding.
-- Host CLI HTTP checks do not certify visual browser rendering or accessibility.
+- Isolated Chromium acceptance does not certify VS Code GUI port forwarding or
+  a Windows browser launched from the Ports panel.
 - Windows PowerShell 5.1/7 behavior is not claimed until run on Windows Native.
 - GitHub Actions run `46165125942` passed the quality, Compose, Dev Container,
   and Windows PowerShell jobs on the published `main` revision.
@@ -37,6 +39,10 @@ no implicit short-name search policy.
 - The historical `/tmp` problem remains unidentified. Current Docker and
   headless Dev Container probes successfully created, executed, read, and
   removed temporary files; no speculative security workaround was introduced.
+
+Observed image, volume, timing, and runtime-memory measurements are recorded in
+`docs/resource-measurements.md`. They describe one WSL/Docker run and are not
+universal minimum requirements.
 
 The sample database credentials in `compose.yml` and `.env.example` are scoped
 to a private, local demonstration network. They are not production secrets and
