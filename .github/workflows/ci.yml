@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality and deterministic tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.13.1
+
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@12.23.0
+
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run application quality gates
+        run: |
+          pnpm run format:check
+          pnpm run lint
+          pnpm run typecheck
+          pnpm run test
+          pnpm run test:doctor
+          pnpm run build
+
+      - name: Validate REUSE licensing
+        run: |
+          docker run --rm \
+            --volume "$PWD:/data:ro" \
+            --workdir /data \
+            fsfe/reuse:6.3.0@sha256:2748d04c2adeb747c9a44831bc99a9cbfd7bf7ff6fc371a4b63204944e3e47b6 \
+            lint
+
+      - name: Validate shell scripts
+        run: |
+          docker run --rm \
+            --volume "$PWD:/mnt:ro" \
+            --workdir /mnt \
+            koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d \
+            --external-sources \
+            scripts/doctor/host.sh \
+            scripts/doctor/container.sh \
+            scripts/doctor/workflow.sh \
+            scripts/doctor/lib/common.sh \
+            scripts/smoke/compose.sh
+
+  compose:
+    name: Docker Compose integration and smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: ci-integration-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose model
+        run: docker compose --file compose.yml config --quiet
+
+      - name: Start isolated integration stack
+        run: docker compose --file compose.yml up --detach --wait --build db dev
+
+      - name: Run real MySQL integration tests
+        run: |
+          docker compose --file compose.yml exec -T dev task setup
+          docker compose --file compose.yml exec -T dev task test:integration
+
+      - name: Remove integration resources
+        if: always()
+        run: |
+          docker compose --file compose.yml down --volumes --remove-orphans
+          docker image rm "${COMPOSE_PROJECT_NAME}-dev" 2>/dev/null || true
+
+      - name: Run independent Compose smoke test
+        run: bash scripts/smoke/compose.sh
+
+  devcontainer:
+    name: Dev Container lifecycle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: ci-devcontainer-${{ github.run_id }}-${{ github.run_attempt }}
+      DEVCONTAINER_LABEL: devenv.hw.ci=${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.13.1
+
+      - name: Install pinned Dev Container CLI
+        run: npm install --global @devcontainers/cli@0.91.0
+
+      - name: Build and start Dev Container
+        run: |
+          devcontainer up \
+            --workspace-folder . \
+            --config .devcontainer/devcontainer.json \
+            --id-label "$DEVCONTAINER_LABEL"
+
+      - name: Execute quality gate inside Dev Container
+        run: |
+          devcontainer exec \
+            --workspace-folder . \
+            --config .devcontainer/devcontainer.json \
+            --id-label "$DEVCONTAINER_LABEL" \
+            task check
+
+      - name: Remove Dev Container resources
+        if: always()
+        run: |
+          docker compose --file compose.yml down --volumes --remove-orphans
+          docker image rm "${COMPOSE_PROJECT_NAME}-dev" 2>/dev/null || true
+
+  powershell:
+    name: Windows PowerShell syntax and safety tests
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Parse Windows Doctor scripts
+        shell: powershell
+        run: |
+          $failed = $false
+          Get-ChildItem scripts/doctor -Recurse -Filter *.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName,
+              [ref]$tokens,
+              [ref]$errors
+            )
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.Message }
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
