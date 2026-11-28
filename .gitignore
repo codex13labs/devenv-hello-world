@@ -1,0 +1,25 @@
+# Dependencies and generated application output
+node_modules/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and logs
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+
+# Editor and operating-system state
+.DS_Store
+Thumbs.db
+.idea/
+*.code-workspace.user
+
+# Share-safe diagnostics and review artifacts are generated locally
+dist/
+
+# Test runner and package manager state
+.vitest/
+.pnpm-debug.log*
