@@ -27,6 +27,28 @@ source, process, request, and UI remains visible.
 
 ## Container lifecycle and persistence
 
+The VS Code workflow should normally be controlled with **Reopen in Container**,
+**Rebuild Container**, and **Close Remote Connection**. `shutdownAction` is
+`stopCompose`, so closing the remote connection stops rather than deletes the
+project services.
+
+Host-side `compose:*` tasks resolve only the committed base `compose.yml`. The
+default project name is `devenv-hello-world`; an isolated or externally named
+stack must always be addressed explicitly, for example:
+
+```bash
+COMPOSE_PROJECT_NAME=my-devenv-demo task compose:status
+COMPOSE_PROJECT_NAME=my-devenv-demo task compose:logs -- dev
+COMPOSE_PROJECT_NAME=my-devenv-demo task compose:stop
+COMPOSE_PROJECT_NAME=my-devenv-demo task compose:down
+```
+
+Use `docker compose ls` and container Compose labels to establish the actual
+project name. Do not guess it from a container name. A VS Code-generated
+override can change effective configuration; the base-file tasks are not a
+general discovery or cleanup tool and must never be pointed at an unrelated
+project.
+
 | Operation                    | Containers           | Network   | Database volume | Dependency volume |
 | ---------------------------- | -------------------- | --------- | --------------- | ----------------- |
 | stop / VS Code `stopCompose` | stopped              | retained  | retained        | retained          |
@@ -37,6 +59,11 @@ source, process, request, and UI remains visible.
 There is no ordinary reset task. Removing the database volume destroys the
 learner counter and must be an explicit, project-scoped Docker/Podman action.
 Never run global prune commands for this project.
+
+An isolated E1.2 lifecycle test confirmed that the explicit project name was
+used by status, logs, stop, and down. The counter survived both stop/start and
+ordinary down/recreation. See `docs/resource-measurements.md` for the observed
+times, sizes, and cleanup boundary.
 
 MySQL runs `database/init/001-create-schema.sql` only when initializing an empty
 data directory. Application startup also performs compatible `CREATE TABLE IF
