@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Containerfile
-    command: ["sleep", "infinity"]
+    command: ['sleep', 'infinity']
     init: true
     depends_on:
       db:
@@ -20,7 +20,7 @@ services:
       DATABASE_PASSWORD: demo-only-change-me
       NODE_ENV: development
     expose:
-      - "3000"
+      - '3000'
     security_opt:
       - no-new-privileges:true
     volumes:
@@ -43,8 +43,8 @@ services:
     healthcheck:
       test:
         [
-          "CMD-SHELL",
-          "mysqladmin ping --host=127.0.0.1 --user=$${MYSQL_USER} --password=$${MYSQL_PASSWORD} --silent",
+          'CMD-SHELL',
+          'mysqladmin ping --host=127.0.0.1 --user=$${MYSQL_USER} --password=$${MYSQL_PASSWORD} --silent',
         ]
       interval: 3s
       timeout: 3s

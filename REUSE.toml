@@ -42,6 +42,7 @@ path = [
   "eslint.config.js",
   "package.json",
   "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
   "tsconfig.json",
   "vitest.config.ts",
 ]

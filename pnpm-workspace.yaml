@@ -1,0 +1,13 @@
+packages:
+  - .
+
+# esbuild is the only dependency allowed to run a package lifecycle script.
+allowBuilds:
+  esbuild: true
+
+# Avoid adopting packages immediately after publication. These two exact
+# versions were reviewed while establishing the initial lockfile.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@eslint/config-array@0.23.7'
+  - eslint@10.16.0

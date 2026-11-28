@@ -1,6 +1,6 @@
 name: Documentation improvement
 description: Suggest a correction or a clearer learner explanation
-title: "docs: "
+title: 'docs: '
 labels: [documentation]
 body:
   - type: input
