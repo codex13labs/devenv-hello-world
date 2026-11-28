@@ -495,12 +495,12 @@
     },
     {
       "id": "HOST-003",
-      "title": "Available physical memory",
+      "title": "Installed physical memory",
       "contexts": ["host"],
       "profiles": ["wsl-linux", "linux", "windows-native"],
       "required": false,
       "dependencies": ["HOST-001"],
-      "remediation": "Provide at least 4 GiB RAM; 8 GiB or more is recommended.",
+      "remediation": "Provide at least 4 GiB installed RAM for technical viability; 8 GiB or more is recommended for the learning workflow.",
       "portalProblemId": null
     },
     {
@@ -510,7 +510,7 @@
       "profiles": ["wsl-linux", "linux", "windows-native"],
       "required": false,
       "dependencies": ["HOST-001"],
-      "remediation": "Free at least 10 GiB on the filesystem that stores the repository and container data.",
+      "remediation": "Free at least 10 GiB on the filesystem that stores the repository and container data; 20 GiB is recommended.",
       "portalProblemId": null
     },
     {

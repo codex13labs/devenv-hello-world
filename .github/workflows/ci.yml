@@ -184,3 +184,7 @@ jobs:
             }
           }
           if ($failed) { exit 1 }
+
+      - name: Run Windows Doctor agent classification tests
+        shell: powershell
+        run: powershell -NoProfile -File scripts/doctor/tests/windows-agent.tests.ps1
