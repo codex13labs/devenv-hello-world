@@ -83,7 +83,19 @@ docker run --rm --init \
 run_playwright healthy
 "${compose[@]}" stop db
 run_playwright outage
-"${compose[@]}" start --wait db
+"${compose[@]}" start db
+for attempt in $(seq 1 30); do
+  db_container_id="$("${compose[@]}" ps --quiet db)"
+  if [[ "$(docker inspect --format '{{.State.Health.Status}}' "${db_container_id}")" == 'healthy' ]]; then
+    break
+  fi
+  if [[ "${attempt}" == 30 ]]; then
+    "${compose[@]}" logs --tail=100 db >&2 || true
+    printf 'Database did not recover before the browser-test timeout.\n' >&2
+    exit 1
+  fi
+  sleep 1
+done
 run_playwright recovery
 
 printf 'Browser acceptance passed; screenshots: %s\n' \
