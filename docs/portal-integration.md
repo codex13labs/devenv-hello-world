@@ -83,10 +83,11 @@ verified Doctor-to-Portal problem mappings were supplied.
 
 JSON reports implement `scripts/doctor/schemas/report.schema.json`; sanitized
 Markdown companions and the combined report are written under `dist/doctor/`.
-The merger rejects stale revisions, incompatible versions/profiles, unknown,
-missing or duplicated checks, changed required flags, inconsistent summaries,
-invalid exit semantics and malformed input. Exit `2` means incomplete or
-incompatible evidence, never readiness.
+The merger names and ignores stale revisions without selecting them. It rejects
+incompatible current versions/profiles, unknown, missing or duplicated checks,
+changed required flags, inconsistent summaries, invalid exit semantics and
+malformed input. Exit `2` means current evidence is incomplete or incompatible,
+never readiness.
 
 ## Learning workflow
 

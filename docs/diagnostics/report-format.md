@@ -57,14 +57,16 @@ Example (values shortened):
 }
 ```
 
-The merge command validates the full JSON Schema and catalog semantics. It
-rejects stale revisions, incompatible tool versions, unknown or duplicate
-identifiers, wrong context/profile combinations, changed `required` flags,
-incorrect summary counts, invalid exit semantics, malformed JSON, and
-cross-context duplicate identifiers. It selects the newest same-profile report
-per context and names superseded evidence. Conflicting profiles for one context
-make the combined result incomplete. Context profiles otherwise differ by
-design (`wsl-linux`, `container`, `application`, `workflow`).
+The merge command validates the full JSON Schema and catalog semantics. Reports
+from another Git revision are named and ignored before selection, so historical
+evidence can neither block nor contribute to a complete current set. The merger
+rejects incompatible tool versions, unknown or duplicate identifiers, wrong
+context/profile combinations, changed `required` flags, incorrect summary
+counts, invalid exit semantics, malformed JSON, and cross-context duplicate
+identifiers. It selects the newest same-profile report per context and names
+superseded evidence. Conflicting current profiles for one context make the
+combined result incomplete. Context profiles otherwise differ by design
+(`wsl-linux`, `container`, `application`, `workflow`).
 
 Exit `0` from the merger therefore means four compatible contexts were present
 and every selected source reported automated readiness. Exit `1` preserves a

@@ -15,7 +15,9 @@ import {
   type DoctorReport,
 } from './lib/report.js';
 
-const reportDirectory = resolve(REPOSITORY_ROOT, 'dist/doctor');
+const reportDirectory = resolve(
+  process.env.DOCTOR_REPORT_DIRECTORY ?? resolve(REPOSITORY_ROOT, 'dist/doctor'),
+);
 const expectedContexts: readonly DoctorContext[] = [
   'host',
   'container',
@@ -49,6 +51,7 @@ async function main(): Promise<number> {
   );
   const reports: DoctorReport[] = [];
   const rejected: string[] = [];
+  const stale: string[] = [];
 
   for (const file of files) {
     try {
@@ -60,6 +63,10 @@ async function main(): Promise<number> {
         continue;
       }
       const report = parsed as DoctorReport;
+      if (report.repoRevision !== revision) {
+        stale.push(`${file}:${report.repoRevision ?? 'unknown'}`);
+        continue;
+      }
       const semanticErrors = validateDoctorReportSemantics(report, catalog, revision);
       if (semanticErrors.length > 0) {
         rejected.push(`${file}: ${semanticErrors.join('; ')}`);
@@ -129,6 +136,7 @@ async function main(): Promise<number> {
     `- Automated readiness exit: ${exitCode}`,
     `- Included contexts: ${[...selected.keys()].join(', ') || 'none'}`,
     `- Missing contexts: ${missing.join(', ') || 'none'}`,
+    `- Stale reports ignored: ${stale.join(', ') || 'none'}`,
     `- Superseded same-profile reports: ${superseded.join(', ') || 'none'}`,
     `- Rejected incompatible reports: ${rejected.join(', ') || 'none'}`,
     '',
@@ -153,7 +161,7 @@ async function main(): Promise<number> {
     mode: 0o600,
   });
   process.stdout.write(
-    `Merged ${selected.size} context(s); missing=${missing.length} superseded=${superseded.length} rejected=${rejected.length}; exit ${exitCode}\n`,
+    `Merged ${selected.size} context(s); missing=${missing.length} stale=${stale.length} superseded=${superseded.length} rejected=${rejected.length}; exit ${exitCode}\n`,
   );
   return exitCode;
 }
