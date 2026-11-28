@@ -45,6 +45,8 @@ ENV PNPM_HOME=/home/node/.local/share/pnpm
 ENV PATH=${PNPM_HOME}:${PATH}
 
 WORKDIR /workspaces/devenv-hello-world
+RUN mkdir -p /workspaces/devenv-hello-world/node_modules \
+    && chown node:node /workspaces/devenv-hello-world/node_modules
 USER node
 
 CMD ["sleep", "infinity"]
