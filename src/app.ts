@@ -1,4 +1,6 @@
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { resolve } from 'node:path';
 
 import { loadConfig, type AppConfig } from './config/runtime.js';
 import { MysqlDatabaseService, type DatabaseService } from './database/service.js';
@@ -24,8 +26,23 @@ export async function buildApp(
     disableRequestLogging: config.nodeEnv === 'test',
   });
 
+  app.addHook('onRequest', async (_request, reply) => {
+    void reply
+      .header(
+        'Content-Security-Policy',
+        "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      )
+      .header('Referrer-Policy', 'no-referrer')
+      .header('X-Content-Type-Options', 'nosniff')
+      .header('X-Frame-Options', 'DENY');
+  });
   app.addHook('onClose', async () => database.close());
 
+  await app.register(fastifyStatic, {
+    root: resolve(import.meta.dirname, '../public'),
+    index: ['index.html'],
+    wildcard: false,
+  });
   await app.register(helloRoutes, { config });
   await app.register(healthRoutes, { database });
   await app.register(counterRoutes, { database });

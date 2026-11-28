@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Codex 13 Labs developer environment playground" />
+    <title>Hello Developer — Codex 13 Labs</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground">Skip to playground</a>
+    <header class="site-header">
+      <div class="brand" aria-label="Codex 13 Labs">
+        <span class="brand-mark" aria-hidden="true">13</span>
+        <span>
+          <strong>Codex 13 Labs</strong>
+          <small>Developer environment reference</small>
+        </span>
+      </div>
+      <span class="context-pill">Development container</span>
+    </header>
+
+    <main id="playground">
+      <section class="hero" aria-labelledby="greeting">
+        <p class="eyebrow">Your environment is talking back</p>
+        <h1 id="greeting">Hello, Developer!</h1>
+        <p class="hero-copy">
+          This page, API, and database run together inside the reproducible Codex 13
+          development stack.
+        </p>
+        <div class="hero-actions">
+          <button id="refresh" class="button button-secondary" type="button">
+            Refresh status
+          </button>
+          <span id="last-updated" class="subtle">Not checked yet</span>
+        </div>
+      </section>
+
+      <section class="status-grid" aria-label="Runtime status">
+        <article class="card status-card">
+          <div>
+            <p class="card-label">Application</p>
+            <h2>HTTP process</h2>
+          </div>
+          <span id="app-status" class="status" data-state="unknown">
+            <span aria-hidden="true"></span>Unknown
+          </span>
+          <p id="app-detail" class="card-detail">Waiting for a liveness check.</p>
+        </article>
+
+        <article class="card status-card">
+          <div>
+            <p class="card-label">Dependency</p>
+            <h2>MySQL database</h2>
+          </div>
+          <span id="db-status" class="status" data-state="unknown">
+            <span aria-hidden="true"></span>Unknown
+          </span>
+          <p id="db-detail" class="card-detail">Waiting for a readiness check.</p>
+        </article>
+      </section>
+
+      <section class="workbench">
+        <article class="card counter-card" aria-labelledby="counter-title">
+          <div>
+            <p class="card-label">Persistent data</p>
+            <h2 id="counter-title">Shared counter</h2>
+            <p>
+              Increment the value, refresh the browser, or restart the stack. MySQL
+              keeps the result in the named project volume.
+            </p>
+          </div>
+          <output id="counter" class="counter" aria-live="polite">—</output>
+          <button id="increment" class="button button-primary" type="button" disabled>
+            Increment counter
+          </button>
+        </article>
+
+        <article class="card runtime-card" aria-labelledby="runtime-title">
+          <p class="card-label">Real runtime data</p>
+          <h2 id="runtime-title">Application details</h2>
+          <dl id="runtime-details">
+            <div>
+              <dt>Version</dt>
+              <dd id="info-version">Loading…</dd>
+            </div>
+            <div>
+              <dt>Node.js</dt>
+              <dd id="info-node">Loading…</dd>
+            </div>
+            <div>
+              <dt>Platform</dt>
+              <dd id="info-platform">Loading…</dd>
+            </div>
+            <div>
+              <dt>Environment</dt>
+              <dd id="info-environment">Loading…</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="learning-note" aria-labelledby="learning-title">
+        <span aria-hidden="true">{ }</span>
+        <div>
+          <h2 id="learning-title">Try a safe first edit</h2>
+          <p>
+            Change the greeting string in <code>src/routes/hello.ts</code>, save, then
+            refresh this page. Watch mode restarts the server; browser reload remains
+            manual by design.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <footer>
+      <span>Codex 13 Labs</span>
+      <span>Local educational environment · no telemetry</span>
+    </footer>
+  </body>
+</html>
