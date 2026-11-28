@@ -4,9 +4,16 @@ silent: true
 
 vars:
   COMPOSE_CMD: '{{default "docker compose" .COMPOSE_CMD}}'
+  COMPOSE_PROJECT_NAME: '{{default "devenv-hello-world" .COMPOSE_PROJECT_NAME}}'
   APP_URL: '{{default "http://127.0.0.1:3000" .APP_URL}}'
 
 tasks:
+  internal:require-container:
+    internal: true
+    preconditions:
+      - sh: test -f /.dockerenv || test -f /run/.containerenv
+        msg: This task must run inside the development container
+
   default:
     desc: List project tasks and their execution contexts
     cmds:
@@ -14,9 +21,8 @@ tasks:
 
   setup:
     desc: Install exact dependencies (development container)
+    deps: [internal:require-container]
     preconditions:
-      - sh: test -f /.dockerenv || test -f /run/.containerenv
-        msg: task setup must run inside the development container
       - sh: command -v pnpm >/dev/null 2>&1
         msg: pnpm is provided by the development image
     cmds:
@@ -24,56 +30,66 @@ tasks:
 
   dev:
     desc: Run the application in foreground watch mode (container)
+    deps: [internal:require-container]
     cmds:
       - pnpm run dev
 
   start:
     desc: Start the compiled application (container)
+    deps: [internal:require-container]
     cmds:
       - pnpm run start
 
   build:
     desc: Compile TypeScript to build/ (container)
+    deps: [internal:require-container]
     cmds:
       - pnpm run build
 
   lint:
     desc: Lint project sources without modifying them (container)
+    deps: [internal:require-container]
     cmds:
       - pnpm run lint
 
   format:
     desc: Format supported project files (container)
+    deps: [internal:require-container]
     cmds:
       - pnpm run format
 
   format:check:
     desc: Check formatting without modifying files (container/CI)
+    deps: [internal:require-container]
     cmds:
       - pnpm run format:check
 
   typecheck:
     desc: Type-check without producing output (container/CI)
+    deps: [internal:require-container]
     cmds:
       - pnpm run typecheck
 
   test:
     desc: Run deterministic unit tests (container/CI)
+    deps: [internal:require-container]
     cmds:
       - pnpm run test
 
   test:integration:
     desc: Run API tests against an isolated real MySQL (container/CI)
+    deps: [internal:require-container]
     cmds:
       - pnpm run test:integration
 
   test:smoke:
     desc: Run the isolated Docker Compose smoke test (Docker host/CI)
     cmds:
-      - pnpm run test:smoke
+      - bash scripts/smoke/compose.sh
 
   test:doctor:
     desc: Run Doctor success and failure fixtures (container/CI)
+    deps: [internal:require-container]
     cmds:
       - pnpm run test:doctor
 
@@ -84,25 +100,33 @@ tasks:
   doctor:
     desc: Diagnose the current context without cross-context orchestration
     cmds:
-      - |
-        if test -f /.dockerenv || test -f /run/.containerenv; then
-          task doctor:container
-        else
-          task doctor:host
-        fi
+      - cmd: powershell -NoProfile -File scripts/doctor/host.ps1 {{.CLI_ARGS}}
+        platforms: [windows]
+      - cmd: |
+          if test -f /.dockerenv || test -f /run/.containerenv; then
+            task doctor:container
+          else
+            task doctor:host
+          fi
+        platforms: [linux, darwin]
 
   doctor:host:
-    desc: Diagnose this WSL/Linux host (host; use host.ps1 on Windows)
+    desc: Diagnose this host (Bash on WSL/Linux, PowerShell on Windows)
     cmds:
-      - bash scripts/doctor/host.sh {{.CLI_ARGS}}
+      - cmd: powershell -NoProfile -File scripts/doctor/host.ps1 {{.CLI_ARGS}}
+        platforms: [windows]
+      - cmd: bash scripts/doctor/host.sh {{.CLI_ARGS}}
+        platforms: [linux, darwin]
 
   doctor:container:
     desc: Diagnose the current development container
+    deps: [internal:require-container]
     cmds:
       - bash scripts/doctor/container.sh {{.CLI_ARGS}}
 
   doctor:app:
     desc: Diagnose a running application without host database credentials
+    deps: [internal:require-container]
     env:
       APP_URL: '{{.APP_URL}}'
     cmds:
@@ -111,40 +135,45 @@ tasks:
   doctor:workflow:
     desc: Diagnose Git, SSH, and signing in the current context
     cmds:
-      - bash scripts/doctor/workflow.sh {{.CLI_ARGS}}
+      - cmd: powershell -NoProfile -File scripts/doctor/workflow.ps1 {{.CLI_ARGS}}
+        platforms: [windows]
+      - cmd: bash scripts/doctor/workflow.sh {{.CLI_ARGS}}
+        platforms: [linux, darwin]
 
   doctor:report:
     desc: Merge compatible local Doctor reports and flag missing contexts
+    deps: [internal:require-container]
     cmds:
       - pnpm exec tsx scripts/doctor/report.ts {{.CLI_ARGS}}
 
   compose:config:
-    desc: Validate the Compose model (container host)
+    desc: Validate the direct host-side Compose model (Docker/Podman host)
     cmds:
-      - '{{.COMPOSE_CMD}} --file compose.yml config'
+      - '{{.COMPOSE_CMD}} --project-name {{.COMPOSE_PROJECT_NAME}} --file compose.yml config'
 
   compose:status:
-    desc: Show the project Compose services (container host)
+    desc: Show the direct host-side Compose services (not a VS Code override)
     cmds:
-      - '{{.COMPOSE_CMD}} --file compose.yml ps'
+      - '{{.COMPOSE_CMD}} --project-name {{.COMPOSE_PROJECT_NAME}} --file compose.yml ps'
 
   compose:logs:
     desc: Show bounded recent Compose logs (container host)
     cmds:
-      - '{{.COMPOSE_CMD}} --file compose.yml logs --tail=200 {{.CLI_ARGS}}'
+      - '{{.COMPOSE_CMD}} --project-name {{.COMPOSE_PROJECT_NAME}} --file compose.yml logs --tail=200 {{.CLI_ARGS}}'
 
   compose:stop:
     desc: Stop services while preserving containers and data (container host)
     cmds:
-      - '{{.COMPOSE_CMD}} --file compose.yml stop'
+      - '{{.COMPOSE_CMD}} --project-name {{.COMPOSE_PROJECT_NAME}} --file compose.yml stop'
 
   compose:down:
     desc: Remove project containers/network while preserving named volumes
     cmds:
-      - '{{.COMPOSE_CMD}} --file compose.yml down --remove-orphans'
+      - '{{.COMPOSE_CMD}} --project-name {{.COMPOSE_PROJECT_NAME}} --file compose.yml down --remove-orphans'
 
   clean:
     desc: Remove only regenerable local build, coverage, and TypeScript output
+    deps: [internal:require-container]
     cmds:
       - find build coverage -depth -delete 2>/dev/null || true
       - find . -maxdepth 1 -type f -name '*.tsbuildinfo' -delete
