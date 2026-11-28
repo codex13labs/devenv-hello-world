@@ -44,6 +44,15 @@
       "notes": "does not require host Node.js or pnpm"
     },
     {
+      "command": "task test:browser",
+      "context": "docker-host-or-ci",
+      "runtime": "docker-compose-playwright-chromium",
+      "shell": "bash",
+      "mutates": true,
+      "exit": "0 only after healthy, failure, recovery, mobile, keyboard, and accessibility scenarios pass",
+      "notes": "uses a digest-pinned optional browser image; trap removes owned containers, networks, volumes, and test image"
+    },
+    {
       "command": "task lab:validate",
       "context": "development-container",
       "runtime": "node",

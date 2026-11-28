@@ -87,6 +87,11 @@ tasks:
     cmds:
       - bash scripts/smoke/compose.sh
 
+  test:browser:
+    desc: Run isolated Chromium acceptance and capture publication screenshots (Docker host/CI)
+    cmds:
+      - bash scripts/browser/run.sh
+
   test:doctor:
     desc: Run Doctor success and failure fixtures (container/CI)
     deps: [internal:require-container]
