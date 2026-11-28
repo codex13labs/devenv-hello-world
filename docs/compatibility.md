@@ -22,6 +22,11 @@ ignored; the relevant image build, runtime health, and commands still passed.
 Fully qualified registry references are required because the host correctly has
 no implicit short-name search policy.
 
+During E1.2, `podman-compose exec --detach` left its caller attached while the
+process itself ran correctly. Runtime checks continued with direct
+project-scoped `podman exec`. Treat this as a provider-specific lifecycle
+difference; it is not evidence of Podman Dev Container or VS Code support.
+
 ## Known limitations
 
 - Headless Compose does not copy safe host Git configuration or forward the SSH
