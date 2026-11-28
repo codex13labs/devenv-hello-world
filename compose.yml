@@ -1,0 +1,67 @@
+name: devenv-hello-world
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Containerfile
+    command: ["sleep", "infinity"]
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 3000
+      DATABASE_HOST: db
+      DATABASE_PORT: 3306
+      DATABASE_NAME: devenv_hello
+      DATABASE_USER: developer
+      DATABASE_PASSWORD: demo-only-change-me
+      NODE_ENV: development
+    expose:
+      - "3000"
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: bind
+        source: .
+        target: /workspaces/devenv-hello-world
+      - type: volume
+        source: dependencies
+        target: /workspaces/devenv-hello-world/node_modules
+    networks:
+      - development
+
+  db:
+    image: mysql:8.4.8@sha256:2952e3be7807f06fc18de50b3ea1a632d5c70d63482ff7d7376fe3aa8999babf
+    environment:
+      MYSQL_DATABASE: devenv_hello
+      MYSQL_USER: developer
+      MYSQL_PASSWORD: demo-only-change-me
+      MYSQL_ROOT_PASSWORD: root-demo-only-change-me
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping --host=127.0.0.1 --user=$${MYSQL_USER} --password=$${MYSQL_PASSWORD} --silent",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: volume
+        source: database
+        target: /var/lib/mysql
+    networks:
+      - development
+
+networks:
+  development:
+
+volumes:
+  database:
+  dependencies:
