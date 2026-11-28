@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codex13labs/devenv-hello-world/schemas/doctor-report-v1.json",
+  "title": "DevEnv Doctor report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "toolVersion",
+    "runId",
+    "timestamp",
+    "repoRevision",
+    "context",
+    "profile",
+    "engine",
+    "checks",
+    "summary",
+    "exitCode"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "toolVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "runId": { "type": "string", "pattern": "^[a-z0-9-]{8,80}$" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "repoRevision": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+    "context": {
+      "enum": ["host", "container", "application", "workflow", "summary"]
+    },
+    "profile": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "engine": { "type": ["string", "null"], "maxLength": 80 },
+    "checks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/check" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "PASS", "FAIL", "WARN", "SKIP", "MANUAL", "N/A", "ERROR"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "PASS": { "type": "integer", "minimum": 0 },
+        "FAIL": { "type": "integer", "minimum": 0 },
+        "WARN": { "type": "integer", "minimum": 0 },
+        "SKIP": { "type": "integer", "minimum": 0 },
+        "MANUAL": { "type": "integer", "minimum": 0 },
+        "N/A": { "type": "integer", "minimum": 0 },
+        "ERROR": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "exitCode": { "type": "integer", "minimum": 0, "maximum": 3 }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "required", "evidence", "remediation", "durationMs"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z]+-[0-9]{3}$" },
+        "status": {
+          "enum": ["PASS", "FAIL", "WARN", "SKIP", "MANUAL", "N/A", "ERROR"]
+        },
+        "required": { "type": "boolean" },
+        "evidence": { "type": "string", "maxLength": 600 },
+        "remediation": { "type": "string", "maxLength": 800 },
+        "durationMs": { "type": "integer", "minimum": 0, "maximum": 300000 }
+      }
+    }
+  }
+}

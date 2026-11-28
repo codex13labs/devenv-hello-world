@@ -1,0 +1,847 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolVersion": "0.1.0",
+  "statuses": ["PASS", "FAIL", "WARN", "SKIP", "MANUAL", "N/A", "ERROR"],
+  "checks": [
+    {
+      "id": "APP-001",
+      "title": "Application HTTP availability",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-002",
+      "title": "Playground document",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-001"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-003",
+      "title": "Greeting contract",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-002"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-004",
+      "title": "Runtime information contract",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-003"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-005",
+      "title": "Liveness contract",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-004"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-006",
+      "title": "Readiness contract",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-005"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-007",
+      "title": "Persistent counter read",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-006"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-008",
+      "title": "Isolated transactional database write",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-007"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-009",
+      "title": "Counter response contract",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-008"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-010",
+      "title": "Controlled dependency failure contract",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": false,
+      "dependencies": ["APP-009"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "APP-011",
+      "title": "Application report completeness",
+      "contexts": ["application"],
+      "profiles": ["application"],
+      "required": true,
+      "dependencies": ["APP-009"],
+      "remediation": "Start the application, inspect the named endpoint, and use sanitized logs; database probes never modify the demo counter.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-001",
+      "title": "Development container context",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-002",
+      "title": "Non-root container user",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-001"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-003",
+      "title": "Expected workspace path",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-001"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-004",
+      "title": "Writable workspace",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-003"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-005",
+      "title": "Writable temporary directory",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-001"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-006",
+      "title": "Workspace ownership",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-003"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-007",
+      "title": "Required container tools",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-001"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-008",
+      "title": "LF line-ending fixture",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-003"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-009",
+      "title": "Development network attachment",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-001"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-010",
+      "title": "Database DNS resolution",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-009"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "CNT-011",
+      "title": "Database TCP port",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-010"],
+      "remediation": "Rebuild the development container from the committed configuration and inspect narrow ownership or network failures.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DB-001",
+      "title": "Database connection",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["CNT-011"],
+      "remediation": "Start the project database and wait for its health check; inspect sanitized Compose logs if needed.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DB-002",
+      "title": "Database SELECT 1",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["DB-001"],
+      "remediation": "Start the project database and wait for its health check; inspect sanitized Compose logs if needed.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DB-003",
+      "title": "Expected counter schema",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["DB-002"],
+      "remediation": "Start the project database and wait for its health check; inspect sanitized Compose logs if needed.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-001",
+      "title": "Container engine client",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-002",
+      "title": "Container engine server",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["DKR-001"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-003",
+      "title": "Engine access without routine sudo",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["DKR-002"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-004",
+      "title": "Selected context and socket",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["DKR-002"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-005",
+      "title": "Compose v2 or compatible provider",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["DKR-001"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-006",
+      "title": "Buildx availability",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["DKR-002"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-007",
+      "title": "Validated project Compose model",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["DKR-005"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-008",
+      "title": "Disposable container startup",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["DKR-002"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-009",
+      "title": "Disposable bind-mount read and write",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["DKR-008"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-010",
+      "title": "Container temporary-file behavior",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["DKR-008"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "DKR-011",
+      "title": "Isolated network and DNS",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["DKR-008"],
+      "remediation": "Inspect the selected engine/context and follow the documented Docker setup; active probes require --active.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-001",
+      "title": "Git command",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-002",
+      "title": "Supported Git version",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["GIT-001"],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-003",
+      "title": "Configured author name",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["GIT-001"],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-004",
+      "title": "Configured author email",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["GIT-001"],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-005",
+      "title": "Commit and tag signing enabled",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["GIT-001"],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-006",
+      "title": "SSH signature format",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["GIT-001"],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-007",
+      "title": "Configured signing identity",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["GIT-001"],
+      "remediation": "Configure the repository owner identity and SSH signing according to the Git workflow documentation.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-101",
+      "title": "Git available in container",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Enable Dev Containers Git configuration copying without mounting private keys.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-102",
+      "title": "Worktree metadata accessible",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["GIT-101"],
+      "remediation": "Enable Dev Containers Git configuration copying without mounting private keys.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-103",
+      "title": "Git identity available",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["GIT-101"],
+      "remediation": "Enable Dev Containers Git configuration copying without mounting private keys.",
+      "portalProblemId": null
+    },
+    {
+      "id": "GIT-104",
+      "title": "SSH signing configuration available",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["GIT-103"],
+      "remediation": "Enable Dev Containers Git configuration copying without mounting private keys.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-001",
+      "title": "Supported host operating system",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Use a documented Windows Native, WSL 2, or Linux profile.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-002",
+      "title": "Supported CPU architecture",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["HOST-001"],
+      "remediation": "Use an amd64 or arm64 host supported by the pinned container images.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-003",
+      "title": "Available physical memory",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["HOST-001"],
+      "remediation": "Provide at least 4 GiB RAM; 8 GiB or more is recommended.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-004",
+      "title": "Free workspace disk space",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["HOST-001"],
+      "remediation": "Free at least 10 GiB on the filesystem that stores the repository and container data.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-005",
+      "title": "Selected environment profile",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["HOST-001"],
+      "remediation": "Select the profile matching the actual host and container engine arrangement.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-006",
+      "title": "Observable WSL generation",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux"],
+      "required": true,
+      "dependencies": ["HOST-001"],
+      "remediation": "Run the distribution under WSL 2 and verify it with wsl.exe --list --verbose from Windows.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-007",
+      "title": "Repository uses the WSL Linux filesystem",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux"],
+      "required": true,
+      "dependencies": ["HOST-006"],
+      "remediation": "Clone under the Linux home filesystem, not /mnt or another Windows-backed mount.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-008",
+      "title": "Non-root development user",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux"],
+      "required": true,
+      "dependencies": ["HOST-001"],
+      "remediation": "Use an ordinary user account and grant narrowly scoped engine access without routine sudo.",
+      "portalProblemId": null
+    },
+    {
+      "id": "HOST-009",
+      "title": "Writable project workspace",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["HOST-001"],
+      "remediation": "Correct project ownership or clone into a user-writable location; do not use world-writable permissions.",
+      "portalProblemId": null
+    },
+    {
+      "id": "RTM-001",
+      "title": "Node.js runtime",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Run task setup in the development container or rebuild the pinned image.",
+      "portalProblemId": null
+    },
+    {
+      "id": "RTM-002",
+      "title": "Pinned pnpm runtime",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["RTM-001"],
+      "remediation": "Run task setup in the development container or rebuild the pinned image.",
+      "portalProblemId": null
+    },
+    {
+      "id": "RTM-003",
+      "title": "TypeScript compiler",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["RTM-002"],
+      "remediation": "Run task setup in the development container or rebuild the pinned image.",
+      "portalProblemId": null
+    },
+    {
+      "id": "RTM-004",
+      "title": "Task runtime",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Run task setup in the development container or rebuild the pinned image.",
+      "portalProblemId": null
+    },
+    {
+      "id": "RTM-005",
+      "title": "Frozen dependencies available",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["RTM-002"],
+      "remediation": "Run task setup in the development container or rebuild the pinned image.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-001",
+      "title": "OpenSSH client",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Start the existing SSH agent, load the intended keys, and preserve host key verification.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-002",
+      "title": "Reachable SSH agent",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["SSH-001"],
+      "remediation": "Start the existing SSH agent, load the intended keys, and preserve host key verification.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-003",
+      "title": "Distinct authentication and signing identities",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["SSH-002", "GIT-007"],
+      "remediation": "Start the existing SSH agent, load the intended keys, and preserve host key verification.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-004",
+      "title": "GitHub SSH authentication",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": true,
+      "dependencies": ["SSH-002"],
+      "remediation": "Start the existing SSH agent, load the intended keys, and preserve host key verification.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-101",
+      "title": "Forwarded SSH agent socket",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": false,
+      "dependencies": [],
+      "remediation": "Forward the existing host SSH agent through VS Code and keep the public signing identity in Git configuration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-102",
+      "title": "Authentication key available",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": false,
+      "dependencies": ["SSH-101"],
+      "remediation": "Forward the existing host SSH agent through VS Code and keep the public signing identity in Git configuration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-103",
+      "title": "Signing key available",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["SSH-101", "GIT-104"],
+      "remediation": "Forward the existing host SSH agent through VS Code and keep the public signing identity in Git configuration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-104",
+      "title": "GitHub authentication from container",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": false,
+      "dependencies": ["SSH-102"],
+      "remediation": "Forward the existing host SSH agent through VS Code and keep the public signing identity in Git configuration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-105",
+      "title": "Actual SSH signing operation",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["SSH-103"],
+      "remediation": "Forward the existing host SSH agent through VS Code and keep the public signing identity in Git configuration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "SSH-106",
+      "title": "Cryptographically verified signed test commit",
+      "contexts": ["container"],
+      "profiles": ["container"],
+      "required": true,
+      "dependencies": ["SSH-105"],
+      "remediation": "Forward the existing host SSH agent through VS Code and keep the public signing identity in Git configuration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "TASK-001",
+      "title": "Task command and version",
+      "contexts": ["host", "container"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": [],
+      "remediation": "Use Task from the development image or install a compatible host Task only for host orchestration.",
+      "portalProblemId": null
+    },
+    {
+      "id": "VSC-001",
+      "title": "VS Code command-line interface",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["HOST-001"],
+      "remediation": "Install VS Code and make the code command available in the current shell.",
+      "portalProblemId": null
+    },
+    {
+      "id": "VSC-002",
+      "title": "Dev Containers extension",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux", "linux", "windows-native"],
+      "required": false,
+      "dependencies": ["VSC-001"],
+      "remediation": "Install ms-vscode-remote.remote-containers in the relevant VS Code extension host.",
+      "portalProblemId": null
+    },
+    {
+      "id": "VSC-003",
+      "title": "WSL extension in the correct extension host",
+      "contexts": ["host"],
+      "profiles": ["wsl-linux"],
+      "required": false,
+      "dependencies": ["VSC-001"],
+      "remediation": "Install ms-vscode-remote.remote-wsl and confirm the WSL extension host manually.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-001",
+      "title": "Git repository validity",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": [],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-002",
+      "title": "Configured remote inventory",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": ["WF-001"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-003",
+      "title": "Remote read access",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": ["WF-002"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-004",
+      "title": "Temporary branch creation",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": ["WF-003"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-005",
+      "title": "Temporary commit creation",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": ["WF-004"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-006",
+      "title": "Signed temporary commit",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": ["WF-005"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-007",
+      "title": "Local cryptographic signature verification",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": true,
+      "dependencies": ["WF-006"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-008",
+      "title": "Opt-in push dry run",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": false,
+      "dependencies": ["WF-007"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    },
+    {
+      "id": "WF-009",
+      "title": "Manual real push and GitHub Verified status",
+      "contexts": ["workflow"],
+      "profiles": ["workflow"],
+      "required": false,
+      "dependencies": ["WF-008"],
+      "remediation": "Repair the current Git/SSH workflow without changing the live repository; publication remains an explicit maintainer action.",
+      "portalProblemId": null
+    }
+  ]
+}
