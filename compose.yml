@@ -56,6 +56,10 @@ services:
       - type: volume
         source: database
         target: /var/lib/mysql
+      - type: bind
+        source: ./database/init
+        target: /docker-entrypoint-initdb.d
+        read_only: true
     networks:
       - development
 
