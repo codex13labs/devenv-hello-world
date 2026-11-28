@@ -34,7 +34,7 @@ services:
       - development
 
   db:
-    image: mysql:8.4.8@sha256:2952e3be7807f06fc18de50b3ea1a632d5c70d63482ff7d7376fe3aa8999babf
+    image: docker.io/library/mysql:8.4.8@sha256:2952e3be7807f06fc18de50b3ea1a632d5c70d63482ff7d7376fe3aa8999babf
     environment:
       MYSQL_DATABASE: devenv_hello
       MYSQL_USER: developer
