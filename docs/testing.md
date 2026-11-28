@@ -38,7 +38,7 @@ named interface, not to a similar GUI or operating system.
 | AT-08    | NOT RUN | HTTP was verified from host CLI; no real browser rendering was captured                   |
 | AT-09    | PASS    | API increment performed an atomic MySQL write                                             |
 | AT-10    | PASS    | Subsequent reads returned the persisted value                                             |
-| AT-11    | NOT RUN | Watch command starts successfully; save/restart observation remains manual                |
+| AT-11    | PASS    | Source edit restarted `tsx`, changed HTTP output, and the restored edit restarted again   |
 | AT-12    | PASS    | quality, unit, Doctor, integration, and smoke suites passed locally                       |
 | AT-13/14 | PASS    | app restart preserved the database counter                                                |
 | AT-15/16 | PASS    | Compose stop/start and recreation preserved named-volume data                             |
