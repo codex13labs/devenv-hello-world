@@ -37,10 +37,12 @@ esac
 memory_kib="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || true)"
 if [[ "$memory_kib" =~ ^[0-9]+$ ]]; then
   memory_gib="$((memory_kib / 1024 / 1024))"
-  if ((memory_kib >= 4 * 1024 * 1024)); then
-    doctor_record HOST-003 PASS "Approximately ${memory_gib} GiB RAM available"
+  if ((memory_kib >= 8 * 1024 * 1024)); then
+    doctor_record HOST-003 PASS "Approximately ${memory_gib} GiB installed RAM; meets the 8 GiB recommendation"
+  elif ((memory_kib >= 4 * 1024 * 1024)); then
+    doctor_record HOST-003 WARN "Approximately ${memory_gib} GiB installed RAM; technical minimum met, 8 GiB recommended"
   else
-    doctor_record HOST-003 WARN "Approximately ${memory_gib} GiB RAM; 4 GiB minimum recommended"
+    doctor_record HOST-003 WARN "Approximately ${memory_gib} GiB installed RAM; below the 4 GiB technical minimum"
   fi
 else
   doctor_record HOST-003 WARN 'Physical memory could not be observed'
@@ -49,10 +51,12 @@ fi
 disk_kib="$(df -Pk "$DOCTOR_ROOT" 2>/dev/null | awk 'NR==2 {print $4}' || true)"
 if [[ "$disk_kib" =~ ^[0-9]+$ ]]; then
   disk_gib="$((disk_kib / 1024 / 1024))"
-  if ((disk_kib >= 10 * 1024 * 1024)); then
-    doctor_record HOST-004 PASS "Approximately ${disk_gib} GiB free on the workspace filesystem"
+  if ((disk_kib >= 20 * 1024 * 1024)); then
+    doctor_record HOST-004 PASS "Approximately ${disk_gib} GiB free; meets the 20 GiB recommendation"
+  elif ((disk_kib >= 10 * 1024 * 1024)); then
+    doctor_record HOST-004 WARN "Approximately ${disk_gib} GiB free; technical minimum met, 20 GiB recommended"
   else
-    doctor_record HOST-004 WARN "Approximately ${disk_gib} GiB free; 10 GiB recommended"
+    doctor_record HOST-004 WARN "Approximately ${disk_gib} GiB free; below the 10 GiB technical minimum"
   fi
 else
   doctor_record HOST-004 WARN 'Workspace free space could not be observed'
