@@ -3,8 +3,8 @@
 ## Candidate gate
 
 1. Run frozen setup, `task check`, Doctor tests, real MySQL integration, smoke,
-   REUSE, ShellCheck, actionlint, Compose validation, a no-cache Docker build,
-   and an isolated Dev Container lifecycle.
+   browser acceptance, REUSE, ShellCheck, actionlint, Compose validation, a
+   no-cache Docker build, and an isolated Dev Container lifecycle.
 2. Generate sanitized Doctor reports and verify their schemas and revision.
 3. Verify every commit reachable from intended branches and every intended tag
    cryptographically with a temporary allowed-signers file.
@@ -19,14 +19,19 @@
 ## Stable gate
 
 `v0.1.0` additionally requires the primary WSL + real VS Code GUI workflow,
-agent and port forwarding, browser/watch acceptance, passing observable remote
-CI, and GitHub **Verified** evidence. Windows Native and Podman may remain
+agent and port forwarding, Windows-browser/watch acceptance, passing observable
+remote CI, and GitHub **Verified** evidence. Windows Native and Podman may remain
 explicitly alternate/experimental, but no critical blocker may remain.
 
 When all evidence exists, update tracked release evidence if necessary, create
 the stable annotated signed tag, push that one explicit ref, and verify its
 remote object and peeled commit. Do not move or replace published tags. This
 iteration does not create a GitHub Release or deploy a service.
+
+E1.2 work remains on a protected feature branch until its pull request passes
+the four required checks and is merged through governance. Prepare
+`v0.1.0-rc.2` notes, but create its annotated signed tag only from the eligible
+post-merge `main` commit. Never tag the feature branch as the canonical release.
 
 ## Recommended GitHub settings
 

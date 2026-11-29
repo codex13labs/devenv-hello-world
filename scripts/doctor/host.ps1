@@ -21,10 +21,14 @@ $arch = $env:PROCESSOR_ARCHITECTURE
 if ($arch -in @('AMD64','ARM64')) { Add-DoctorResult HOST-002 PASS "Architecture $arch" } else { Add-DoctorResult HOST-002 FAIL "Unsupported architecture $arch" }
 $computer = Get-CimInstance Win32_ComputerSystem
 $memoryGiB = [Math]::Floor($computer.TotalPhysicalMemory / 1GB)
-if ($memoryGiB -ge 4) { Add-DoctorResult HOST-003 PASS "Approximately $memoryGiB GiB RAM" } else { Add-DoctorResult HOST-003 WARN "Approximately $memoryGiB GiB RAM; 4 GiB recommended" }
+if ($memoryGiB -ge 8) { Add-DoctorResult HOST-003 PASS "Approximately $memoryGiB GiB installed RAM; meets the 8 GiB recommendation" }
+elseif ($memoryGiB -ge 4) { Add-DoctorResult HOST-003 WARN "Approximately $memoryGiB GiB installed RAM; technical minimum met, 8 GiB recommended" }
+else { Add-DoctorResult HOST-003 WARN "Approximately $memoryGiB GiB installed RAM; below the 4 GiB technical minimum" }
 $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($script:DoctorRoot).Substring(0,1))
 $freeGiB = [Math]::Floor($drive.Free / 1GB)
-if ($freeGiB -ge 10) { Add-DoctorResult HOST-004 PASS "Approximately $freeGiB GiB free" } else { Add-DoctorResult HOST-004 WARN "Approximately $freeGiB GiB free; 10 GiB recommended" }
+if ($freeGiB -ge 20) { Add-DoctorResult HOST-004 PASS "Approximately $freeGiB GiB free; meets the 20 GiB recommendation" }
+elseif ($freeGiB -ge 10) { Add-DoctorResult HOST-004 WARN "Approximately $freeGiB GiB free; technical minimum met, 20 GiB recommended" }
+else { Add-DoctorResult HOST-004 WARN "Approximately $freeGiB GiB free; below the 10 GiB technical minimum" }
 Add-DoctorResult HOST-005 PASS "Profile $Profile selected"
 Add-DoctorResult HOST-006 N/A 'WSL generation does not apply to Windows Native'
 Add-DoctorResult HOST-007 N/A 'Windows Native repositories use Windows paths'
@@ -56,12 +60,56 @@ if (Test-CommandAvailable git) {
     if (& git config --get user.signingkey) { Add-DoctorResult GIT-007 PASS 'Public signing identity is configured' } else { Add-DoctorResult GIT-007 FAIL 'Signing identity is missing' }
 } else { foreach ($id in @('GIT-001','GIT-002','GIT-003','GIT-004','GIT-005','GIT-006','GIT-007')) { Add-DoctorResult $id FAIL 'Git is unavailable' } }
 
-if (Test-CommandAvailable ssh) { Add-DoctorResult SSH-001 PASS 'OpenSSH client is available' } else { Add-DoctorResult SSH-001 FAIL 'OpenSSH client is unavailable' }
-if ($env:SSH_AUTH_SOCK -and (Test-CommandAvailable ssh-add)) {
-    & ssh-add -l *> $null
-    if ($LASTEXITCODE -eq 0) { Add-DoctorResult SSH-002 PASS 'SSH agent is reachable'; Add-DoctorResult SSH-003 WARN 'Distinct key roles require fingerprint review' } else { Add-DoctorResult SSH-002 FAIL 'SSH agent has no reachable identities'; Add-DoctorResult SSH-003 SKIP 'Agent prerequisite failed' }
-} else { Add-DoctorResult SSH-002 FAIL 'SSH agent is unavailable'; Add-DoctorResult SSH-003 SKIP 'Agent prerequisite failed' }
-if ($Offline) { Add-DoctorResult SSH-004 SKIP 'Offline mode suppresses GitHub authentication' } else { Add-DoctorResult SSH-004 MANUAL 'Run ssh -T git@github.com and inspect the expected banner without disabling host verification' }
+$sshCommand = Get-Command ssh -ErrorAction SilentlyContinue
+if ($null -ne $sshCommand) {
+    $sshVersion = Invoke-DoctorProcess -FilePath $sshCommand.Source -ArgumentList @('-V') -TimeoutSeconds 5
+    if ($sshVersion.Started -and -not $sshVersion.TimedOut -and $sshVersion.ExitCode -eq 0) {
+        Add-DoctorResult SSH-001 PASS ('OpenSSH client is executable: ' + ($sshVersion.StdErr + $sshVersion.StdOut).Trim())
+    } else { Add-DoctorResult SSH-001 FAIL 'OpenSSH client was found but did not execute successfully' }
+} else { Add-DoctorResult SSH-001 FAIL 'OpenSSH client is unavailable' }
+
+$agentProbe = $null
+if (Test-CommandAvailable ssh-add) { $agentProbe = Get-SshAgentProbe -SshAddPath (Get-Command ssh-add).Source }
+if ($null -ne $agentProbe -and $agentProbe.State -eq 'identities') {
+    Add-DoctorResult SSH-002 PASS $agentProbe.Evidence
+    $signingKey = ''
+    if (Test-CommandAvailable git) { $signingKey = (& git config --get user.signingkey 2>$null) }
+    $fingerprint = ''
+    $fingerprintProbe = $null
+    if ($signingKey -and (Test-CommandAvailable ssh-keygen)) {
+        $keyPath = $signingKey
+        $temporaryKey = $null
+        try {
+            if ($signingKey -match '^key::') {
+                $temporaryKey = Join-Path ([IO.Path]::GetTempPath()) ('devenv-signing-public-' + [Guid]::NewGuid().ToString('N'))
+                [IO.File]::WriteAllText($temporaryKey, ($signingKey -replace '^key::', '') + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))
+                $keyPath = $temporaryKey
+            }
+            $fingerprintProbe = Invoke-DoctorProcess -FilePath (Get-Command ssh-keygen).Source -ArgumentList @('-lf', $keyPath, '-E', 'sha256') -TimeoutSeconds 5
+            if ($fingerprintProbe.ExitCode -eq 0 -and $fingerprintProbe.StdOut -match 'SHA256:[A-Za-z0-9+/=]+') { $fingerprint = $Matches[0] }
+        } finally { if ($temporaryKey -and (Test-Path -LiteralPath $temporaryKey)) { Remove-Item -LiteralPath $temporaryKey -Force } }
+    }
+    $matching = @($agentProbe.Identities | Where-Object { $fingerprint -and $_ -match [Regex]::Escape($fingerprint) })
+    if ($matching.Count -eq 0) { Add-DoctorResult SSH-003 FAIL 'Configured signing identity is not among the identities returned by ssh-add' }
+    elseif ($agentProbe.Identities.Count -gt 1) { Add-DoctorResult SSH-003 PASS 'Configured signing identity is loaded and another agent identity is available' }
+    else { Add-DoctorResult SSH-003 WARN 'Configured signing identity is loaded; a distinct authentication identity was not established' }
+} elseif ($null -eq $agentProbe) {
+    Add-DoctorResult SSH-002 FAIL 'ssh-add is unavailable; client-agent communication was not tested'
+    Add-DoctorResult SSH-003 SKIP 'Agent prerequisite failed'
+} else {
+    Add-DoctorResult SSH-002 FAIL $agentProbe.Evidence
+    Add-DoctorResult SSH-003 SKIP 'Agent prerequisite failed'
+}
+
+if ($Offline) { Add-DoctorResult SSH-004 SKIP 'Offline mode suppresses GitHub authentication' }
+elseif ($null -eq $sshCommand -or $null -eq $agentProbe -or $agentProbe.State -ne 'identities') { Add-DoctorResult SSH-004 SKIP 'OpenSSH client and reachable agent identities are prerequisites' }
+else {
+    $authProbe = Invoke-DoctorProcess -FilePath $sshCommand.Source -ArgumentList @('-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=5','git@github.com') -TimeoutSeconds 8
+    $authEvidence = ($authProbe.StdOut + "`n" + $authProbe.StdErr)
+    if (-not $authProbe.TimedOut -and $authEvidence -match 'successfully authenticated') { Add-DoctorResult SSH-004 PASS 'GitHub returned the expected authenticated SSH banner' }
+    elseif ($authProbe.TimedOut) { Add-DoctorResult SSH-004 ERROR 'GitHub SSH authentication probe timed out' }
+    else { Add-DoctorResult SSH-004 FAIL ('GitHub SSH authentication was not established (exit ' + $authProbe.ExitCode + ')') }
+}
 
 $engine = ''
 if (Test-CommandAvailable docker) {

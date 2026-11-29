@@ -2,18 +2,22 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { Ajv2020, type AnySchema } from 'ajv/dist/2020.js';
 
 import {
   DOCTOR_VERSION,
   REPORT_SCHEMA_VERSION,
   REPOSITORY_ROOT,
-  type CheckResult,
+  buildDoctorSummary,
+  validateDoctorReportSemantics,
+  type Catalog,
   type DoctorContext,
   type DoctorReport,
-  type DoctorStatus,
 } from './lib/report.js';
 
-const reportDirectory = resolve(REPOSITORY_ROOT, 'dist/doctor');
+const reportDirectory = resolve(
+  process.env.DOCTOR_REPORT_DIRECTORY ?? resolve(REPOSITORY_ROOT, 'dist/doctor'),
+);
 const expectedContexts: readonly DoctorContext[] = [
   'host',
   'container',
@@ -21,77 +25,89 @@ const expectedContexts: readonly DoctorContext[] = [
   'workflow',
 ];
 
-function isDoctorReport(value: unknown): value is DoctorReport {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const candidate = value as Partial<DoctorReport>;
-  return (
-    candidate.schemaVersion === REPORT_SCHEMA_VERSION &&
-    candidate.toolVersion === DOCTOR_VERSION &&
-    typeof candidate.context === 'string' &&
-    Array.isArray(candidate.checks) &&
-    typeof candidate.timestamp === 'string'
-  );
-}
-
-function buildSummary(checks: readonly CheckResult[]): DoctorReport['summary'] {
-  const statuses: readonly DoctorStatus[] = [
-    'PASS',
-    'FAIL',
-    'WARN',
-    'SKIP',
-    'MANUAL',
-    'N/A',
-    'ERROR',
-  ];
-  return Object.fromEntries([
-    ['total', checks.length],
-    ...statuses.map((status) => [
-      status,
-      checks.filter((check) => check.status === status).length,
-    ]),
-  ]) as DoctorReport['summary'];
-}
-
 async function main(): Promise<number> {
   await mkdir(reportDirectory, { recursive: true });
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
     cwd: REPOSITORY_ROOT,
     encoding: 'utf8',
   }).trim();
+  const schema = JSON.parse(
+    await readFile(
+      resolve(REPOSITORY_ROOT, 'scripts/doctor/schemas/report.schema.json'),
+      'utf8',
+    ),
+  ) as AnySchema;
+  const catalog = JSON.parse(
+    await readFile(
+      resolve(REPOSITORY_ROOT, 'scripts/doctor/catalog/checks.json'),
+      'utf8',
+    ),
+  ) as Catalog;
+  const ajv = new Ajv2020({ strict: false });
+  ajv.addFormat('date-time', true);
+  const validateSchema = ajv.compile(schema);
   const files = (await readdir(reportDirectory)).filter(
     (name) => name.endsWith('.json') && name !== 'summary.json',
   );
   const reports: DoctorReport[] = [];
-  const malformed: string[] = [];
+  const rejected: string[] = [];
+  const stale: string[] = [];
 
   for (const file of files) {
     try {
       const parsed: unknown = JSON.parse(
         await readFile(resolve(reportDirectory, file), 'utf8'),
       );
-      if (isDoctorReport(parsed)) reports.push(parsed);
-      else malformed.push(file);
+      if (!validateSchema(parsed)) {
+        rejected.push(`${file}: schema validation failed`);
+        continue;
+      }
+      const report = parsed as DoctorReport;
+      if (report.repoRevision !== revision) {
+        stale.push(`${file}:${report.repoRevision ?? 'unknown'}`);
+        continue;
+      }
+      const semanticErrors = validateDoctorReportSemantics(report, catalog, revision);
+      if (semanticErrors.length > 0) {
+        rejected.push(`${file}: ${semanticErrors.join('; ')}`);
+        continue;
+      }
+      reports.push(report);
     } catch {
-      malformed.push(file);
+      rejected.push(`${file}: malformed JSON`);
     }
   }
 
   const selected = new Map<DoctorContext, DoctorReport>();
-  const stale: string[] = [];
+  const superseded: string[] = [];
+  const profilesByContext = new Map<DoctorContext, string>();
   for (const report of reports.sort((left, right) =>
     right.timestamp.localeCompare(left.timestamp),
   )) {
-    if (report.repoRevision !== revision) {
-      stale.push(`${report.context}:${report.repoRevision ?? 'unknown'}`);
+    const selectedProfile = profilesByContext.get(report.context);
+    if (selectedProfile !== undefined && selectedProfile !== report.profile) {
+      rejected.push(
+        `${report.context}: incompatible profiles ${selectedProfile} and ${report.profile}`,
+      );
+      selected.delete(report.context);
       continue;
     }
+    profilesByContext.set(report.context, report.profile);
     if (!selected.has(report.context)) selected.set(report.context, report);
+    else superseded.push(`${report.context}:${report.runId}`);
   }
   const missing = expectedContexts.filter((context) => !selected.has(context));
   const checks = [...selected.values()].flatMap((report) => report.checks);
+  const duplicateIdentifiers = checks
+    .map((check) => check.id)
+    .filter((id, index, identifiers) => identifiers.indexOf(id) !== index);
+  if (duplicateIdentifiers.length > 0)
+    rejected.push(
+      `combined evidence repeats identifiers: ${[...new Set(duplicateIdentifiers)].join(', ')}`,
+    );
   const sourceFailure = [...selected.values()].some((report) => report.exitCode !== 0);
   const exitCode =
-    missing.length > 0 || malformed.length > 0 ? 2 : sourceFailure ? 1 : 0;
+    missing.length > 0 || rejected.length > 0 ? 2 : sourceFailure ? 1 : 0;
   const summaryReport: DoctorReport = {
     schemaVersion: REPORT_SCHEMA_VERSION,
     toolVersion: DOCTOR_VERSION,
@@ -102,7 +118,7 @@ async function main(): Promise<number> {
     profile: 'merged-local',
     engine: null,
     checks,
-    summary: buildSummary(checks),
+    summary: buildDoctorSummary(checks),
     exitCode,
   };
 
@@ -121,7 +137,8 @@ async function main(): Promise<number> {
     `- Included contexts: ${[...selected.keys()].join(', ') || 'none'}`,
     `- Missing contexts: ${missing.join(', ') || 'none'}`,
     `- Stale reports ignored: ${stale.join(', ') || 'none'}`,
-    `- Malformed reports ignored: ${malformed.join(', ') || 'none'}`,
+    `- Superseded same-profile reports: ${superseded.join(', ') || 'none'}`,
+    `- Rejected incompatible reports: ${rejected.join(', ') || 'none'}`,
     '',
     '## Results',
     '',
@@ -144,7 +161,7 @@ async function main(): Promise<number> {
     mode: 0o600,
   });
   process.stdout.write(
-    `Merged ${selected.size} context(s); missing=${missing.length} stale=${stale.length} malformed=${malformed.length}; exit ${exitCode}\n`,
+    `Merged ${selected.size} context(s); missing=${missing.length} stale=${stale.length} superseded=${superseded.length} rejected=${rejected.length}; exit ${exitCode}\n`,
   );
   return exitCode;
 }

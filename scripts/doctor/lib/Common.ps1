@@ -46,6 +46,78 @@ function Test-CommandAvailable {
     return $null -ne (Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
+function Invoke-DoctorProcess {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [string[]]$ArgumentList = @(),
+        [int]$TimeoutSeconds = 8
+    )
+    $quotedArguments = @($ArgumentList | ForEach-Object {
+        if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
+    })
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $FilePath
+    $startInfo.Arguments = $quotedArguments -join ' '
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $process = New-Object Diagnostics.Process
+    $process.StartInfo = $startInfo
+    try {
+        if (-not $process.Start()) {
+            return [PSCustomObject]@{ Started = $false; TimedOut = $false; ExitCode = -1; StdOut = ''; StdErr = 'Process did not start' }
+        }
+        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+        $stderrTask = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            try { $process.Kill() } catch { }
+            return [PSCustomObject]@{ Started = $true; TimedOut = $true; ExitCode = -1; StdOut = ''; StdErr = 'Process timed out' }
+        }
+        return [PSCustomObject]@{
+            Started = $true
+            TimedOut = $false
+            ExitCode = $process.ExitCode
+            StdOut = $stdoutTask.Result
+            StdErr = $stderrTask.Result
+        }
+    } catch {
+        return [PSCustomObject]@{ Started = $false; TimedOut = $false; ExitCode = -1; StdOut = ''; StdErr = $_.Exception.Message }
+    } finally {
+        $process.Dispose()
+    }
+}
+
+function ConvertTo-SshAgentProbe {
+    param(
+        [int]$ExitCode,
+        [string]$StdOut = '',
+        [string]$StdErr = '',
+        [switch]$TimedOut,
+        [switch]$NotStarted
+    )
+    $combined = ($StdOut + "`n" + $StdErr).Trim()
+    if ($TimedOut) { return [PSCustomObject]@{ State = 'timeout'; Evidence = 'ssh-add timed out'; Identities = @() } }
+    if ($NotStarted) { return [PSCustomObject]@{ State = 'unavailable'; Evidence = 'ssh-add could not start'; Identities = @() } }
+    if ($ExitCode -eq 0) {
+        $identities = @($StdOut -split "`r?`n" | Where-Object { $_.Trim() })
+        return [PSCustomObject]@{ State = 'identities'; Evidence = ($identities.Count.ToString() + ' agent identity/identities reachable'); Identities = $identities }
+    }
+    if ($combined -match '(?i)agent has no identities') {
+        return [PSCustomObject]@{ State = 'empty'; Evidence = 'SSH agent is reachable but has no identities'; Identities = @() }
+    }
+    if ($combined -match '(?i)(could not open a connection|error connecting to agent|no such file or directory)') {
+        return [PSCustomObject]@{ State = 'unavailable'; Evidence = 'SSH client could not communicate with an agent'; Identities = @() }
+    }
+    return [PSCustomObject]@{ State = 'error'; Evidence = ('ssh-add failed with exit ' + $ExitCode); Identities = @() }
+}
+
+function Get-SshAgentProbe {
+    param([string]$SshAddPath = 'ssh-add', [int]$TimeoutSeconds = 8)
+    $result = Invoke-DoctorProcess -FilePath $SshAddPath -ArgumentList @('-l') -TimeoutSeconds $TimeoutSeconds
+    return ConvertTo-SshAgentProbe -ExitCode $result.ExitCode -StdOut $result.StdOut -StdErr $result.StdErr -TimedOut:$result.TimedOut -NotStarted:(-not $result.Started)
+}
+
 function Complete-DoctorReport {
     param(
         [Parameter(Mandatory = $true)][string]$Context,

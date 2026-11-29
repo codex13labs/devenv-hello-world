@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "1.0.0",
+  "commands": [
+    {
+      "command": "task setup",
+      "context": "development-container",
+      "runtime": "pnpm",
+      "shell": "container-shell",
+      "mutates": true,
+      "exit": "nonzero on frozen install failure"
+    },
+    {
+      "command": "task dev",
+      "context": "development-container",
+      "runtime": "node-pnpm",
+      "shell": "container-shell",
+      "mutates": false,
+      "exit": "foreground until stopped or startup fails"
+    },
+    {
+      "command": "task check",
+      "context": "development-container-or-ci",
+      "runtime": "node-pnpm",
+      "shell": "container-shell",
+      "mutates": true,
+      "exit": "nonzero when any quality gate fails",
+      "notes": "build/ is regenerated"
+    },
+    {
+      "command": "task test:integration",
+      "context": "development-container-or-ci-test-stack",
+      "runtime": "node-pnpm-mysql",
+      "shell": "container-shell",
+      "mutates": true,
+      "exit": "nonzero on contract or database failure"
+    },
+    {
+      "command": "task test:smoke",
+      "context": "docker-host-or-ci",
+      "runtime": "docker-compose-bash-curl-jq",
+      "shell": "bash",
+      "mutates": true,
+      "exit": "0 only after isolated runtime and persistence checks; trap removes owned resources",
+      "notes": "does not require host Node.js or pnpm"
+    },
+    {
+      "command": "task test:browser",
+      "context": "docker-host-or-ci",
+      "runtime": "docker-compose-playwright-chromium",
+      "shell": "bash",
+      "mutates": true,
+      "exit": "0 only after healthy, failure, recovery, mobile, keyboard, and accessibility scenarios pass",
+      "notes": "uses a digest-pinned optional browser image; trap removes owned containers, networks, volumes, and test image"
+    },
+    {
+      "command": "task lab:validate",
+      "context": "development-container",
+      "runtime": "node",
+      "shell": "container-shell",
+      "mutates": false,
+      "exit": "0 only when the first-contribution JSON structure is valid"
+    },
+    {
+      "command": "task acceptance:collect",
+      "context": "windows-or-wsl-linux-host",
+      "runtime": "powershell-on-windows-bash-elsewhere",
+      "shell": "platform-dispatch",
+      "mutates": true,
+      "exit": "nonzero only when the sanitized evidence file cannot be written",
+      "notes": "records selected versions and revision; never records environment variables, host name, account name, keys, or tokens"
+    },
+    {
+      "command": "task doctor",
+      "context": "windows-or-wsl-linux-host-or-development-container",
+      "runtime": "powershell-on-windows-bash-elsewhere",
+      "shell": "platform-dispatch",
+      "mutates": true,
+      "exit": "0 ready; 1 required failure; 2 incomplete required evidence; 3 invocation error",
+      "notes": "writes a sanitized report under dist/doctor"
+    },
+    {
+      "command": "task doctor:host",
+      "context": "windows-or-wsl-linux-host",
+      "runtime": "powershell-on-windows-bash-elsewhere",
+      "shell": "platform-dispatch",
+      "mutates": true,
+      "exit": "Doctor exit semantics"
+    },
+    {
+      "command": "task doctor:workflow",
+      "context": "windows-or-wsl-linux-host",
+      "runtime": "git-ssh-powershell-or-bash",
+      "shell": "platform-dispatch",
+      "mutates": true,
+      "exit": "Doctor exit semantics; disposable probe repository is removed"
+    },
+    {
+      "command": "task doctor:container",
+      "context": "development-container",
+      "runtime": "container-toolchain",
+      "shell": "bash",
+      "mutates": true,
+      "exit": "Doctor exit semantics"
+    },
+    {
+      "command": "task doctor:app",
+      "context": "development-container-running-application",
+      "runtime": "node-pnpm-http",
+      "shell": "container-shell",
+      "mutates": true,
+      "exit": "Doctor exit semantics; diagnostic database write is rolled back"
+    },
+    {
+      "command": "task doctor:report",
+      "context": "development-container",
+      "runtime": "node-pnpm-git",
+      "shell": "container-shell",
+      "mutates": true,
+      "exit": "0 compatible ready evidence; 1 selected source failure; 2 missing or incompatible evidence"
+    },
+    {
+      "command": "task compose:status",
+      "context": "docker-or-podman-host-direct-stack",
+      "runtime": "compose-provider",
+      "shell": "host-shell",
+      "mutates": false,
+      "exit": "provider exit code",
+      "notes": "targets COMPOSE_PROJECT_NAME, not a VS Code-generated override project"
+    },
+    {
+      "command": "task compose:logs",
+      "context": "docker-or-podman-host-direct-stack",
+      "runtime": "compose-provider",
+      "shell": "host-shell",
+      "mutates": false,
+      "exit": "provider exit code"
+    },
+    {
+      "command": "task compose:stop",
+      "context": "docker-or-podman-host-direct-stack",
+      "runtime": "compose-provider",
+      "shell": "host-shell",
+      "mutates": true,
+      "exit": "provider exit code; preserves containers and volumes"
+    },
+    {
+      "command": "task compose:down",
+      "context": "docker-or-podman-host-direct-stack",
+      "runtime": "compose-provider",
+      "shell": "host-shell",
+      "mutates": true,
+      "exit": "provider exit code; removes direct-stack containers/network and preserves named volumes"
+    }
+  ]
+}
