@@ -43,7 +43,14 @@
             <p class="card-label">Application</p>
             <h2>HTTP process</h2>
           </div>
-          <span id="app-status" class="status" data-state="unknown">
+          <span
+            id="app-status"
+            class="status"
+            data-state="unknown"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <span aria-hidden="true"></span>Unknown
           </span>
           <p id="app-detail" class="card-detail">Waiting for a liveness check.</p>
@@ -54,7 +61,14 @@
             <p class="card-label">Dependency</p>
             <h2>MySQL database</h2>
           </div>
-          <span id="db-status" class="status" data-state="unknown">
+          <span
+            id="db-status"
+            class="status"
+            data-state="unknown"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <span aria-hidden="true"></span>Unknown
           </span>
           <p id="db-detail" class="card-detail">Waiting for a readiness check.</p>

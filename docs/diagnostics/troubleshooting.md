@@ -38,6 +38,14 @@ container, confirm the host agent is running before attach, then run `ssh-add
 -l`. Doctor requires the configured signing public identity to match an agent
 key and performs an actual disposable signed commit (`SSH-105/106`).
 
+On Windows Native, Doctor does not use `SSH_AUTH_SOCK` as a prerequisite.
+Windows OpenSSH can use its native agent transport. Doctor executes bounded
+`ssh-add -l` communication and distinguishes an empty reachable agent, an
+unavailable agent, an execution error, and a timeout. A running Windows service
+alone is not accepted as evidence. Confirm which executables Git uses with
+`git config --show-origin --get core.sshCommand` and `Get-Command ssh, ssh-add`;
+do not change the owner's SSH configuration merely to satisfy a check.
+
 ## GitHub `ssh -T` exits nonzero
 
 GitHub normally returns a success banner while denying shell access, commonly

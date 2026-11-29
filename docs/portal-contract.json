@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "2.0.0",
+  "repository": "https://github.com/codex13labs/devenv-hello-world",
+  "cloneSsh": "git@github.com:codex13labs/devenv-hello-world.git",
+  "workspace": "devenv-hello-world.code-workspace",
+  "currentReleaseCandidate": "v0.1.0-rc.1",
+  "recommendedTutorialRevision": "post-merge E1.2 main commit SHA",
+  "nextReleaseCandidate": {
+    "name": "v0.1.0-rc.2",
+    "status": "deferred-until-protected-pr-merge"
+  },
+  "application": {
+    "port": 3000,
+    "runtime": {
+      "node": "26.13.1",
+      "typescript": "6.0.3",
+      "fastify": "5.12.8",
+      "mysql": "8.4.8"
+    },
+    "endpoints": [
+      "GET /",
+      "GET /api/hello",
+      "GET /api/info",
+      "GET /api/health/live",
+      "GET /api/health/ready",
+      "GET /api/counter",
+      "POST /api/counter/increment"
+    ]
+  },
+  "commandContract": "docs/command-contract.json",
+  "diagnosticCatalog": "scripts/doctor/catalog/checks.json",
+  "diagnosticSchema": "scripts/doctor/schemas/report.schema.json",
+  "reportDirectory": "dist/doctor",
+  "screenshots": [
+    "APP-S01",
+    "APP-S02",
+    "APP-S03",
+    "APP-S04",
+    "APP-S05",
+    "APP-S06",
+    "APP-S07",
+    "APP-S08",
+    "APP-S09"
+  ],
+  "manualAcceptance": "docs/acceptance/manual-windows-wsl.md",
+  "unresolvedManualInterfaces": [
+    "windows-native-host-runtime",
+    "vscode-gui-attachment",
+    "vscode-extension-host-placement",
+    "vscode-port-forwarding-to-windows-browser",
+    "vscode-forwarded-ssh-agent",
+    "personal-fork-github-verified"
+  ],
+  "portalUrl": null,
+  "portalProblemMappings": null
+}

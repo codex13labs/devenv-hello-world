@@ -63,12 +63,13 @@ jobs:
             scripts/doctor/container.sh \
             scripts/doctor/workflow.sh \
             scripts/doctor/lib/common.sh \
-            scripts/smoke/compose.sh
+            scripts/smoke/compose.sh \
+            scripts/browser/run.sh
 
   compose:
     name: Docker Compose integration and smoke
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       COMPOSE_PROJECT_NAME: ci-integration-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
@@ -96,6 +97,9 @@ jobs:
 
       - name: Run independent Compose smoke test
         run: bash scripts/smoke/compose.sh
+
+      - name: Run browser acceptance in isolated stack
+        run: bash scripts/browser/run.sh
 
   devcontainer:
     name: Dev Container lifecycle
@@ -184,3 +188,7 @@ jobs:
             }
           }
           if ($failed) { exit 1 }
+
+      - name: Run Windows Doctor agent classification tests
+        shell: powershell
+        run: powershell -NoProfile -File scripts/doctor/tests/windows-agent.tests.ps1

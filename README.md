@@ -44,11 +44,12 @@ Then:
    the machine execution policy globally:
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/doctor/host.ps1
+   powershell -NoProfile -File scripts/doctor/host.ps1
    ```
 
-   The process-scoped `Bypass` applies only to this command. Follow your
-   organization's policy if script execution is managed.
+   `task doctor:host` provides the same platform dispatch when Task is
+   installed. Follow your organization's policy if script execution is
+   managed; the project does not change it.
 
 2. Open `devenv-hello-world.code-workspace` in VS Code and choose **Reopen in
    Container**. Opening the repository folder directly is also supported.
@@ -85,6 +86,7 @@ reload remains manual.
 | `task check`              | container                  | Format check, lint, types, unit tests, build |
 | `task test:integration`   | isolated stack container   | Real MySQL tests                             |
 | `task test:smoke`         | Docker host                | Owned end-to-end Compose smoke test          |
+| `task test:browser`       | Docker host                | Chromium acceptance and publication captures |
 | `task doctor:*`           | named context              | Non-destructive diagnostics                  |
 | `task compose:stop`       | container host             | Stop and preserve containers/data            |
 | `task compose:down`       | container host             | Remove containers/network, preserve data     |
@@ -107,13 +109,16 @@ See [development workflow](docs/development/workflow.md),
 ## Repository status
 
 Version `0.1.0` is a release candidate. Docker, the headless Dev Container
-lifecycle, application, MySQL, diagnostics, and local signing are verified on
-the available WSL 2 environment. Real VS Code GUI/agent forwarding, Windows
-Native execution, remote CI, and GitHub Verified display are separate gates.
+lifecycle, application, MySQL, diagnostics, Chromium rendering, and local
+signing are verified on the available WSL 2 environment. Real VS Code
+GUI/agent forwarding and Windows Native execution remain separate gates.
 Rootless Podman build and Compose runtime are verified independently, while
 Podman-backed Dev Containers remain untested. Until the manual gates are
 evidenced, the signed `v0.1.0-rc.1` tag—not a stable tag—describes the verified
 scope.
+
+The complete owner procedure is
+[`docs/acceptance/manual-windows-wsl.md`](docs/acceptance/manual-windows-wsl.md).
 
 ## License
 

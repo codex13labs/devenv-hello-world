@@ -12,13 +12,15 @@ export type DoctorStatus =
 export type DoctorContext =
   'host' | 'container' | 'application' | 'workflow' | 'summary';
 
-interface CatalogCheck {
+export interface CatalogCheck {
   readonly id: string;
   readonly required: boolean;
   readonly remediation: string;
+  readonly contexts: readonly DoctorContext[];
+  readonly profiles: readonly string[];
 }
 
-interface Catalog {
+export interface Catalog {
   readonly checks: readonly CatalogCheck[];
 }
 
@@ -43,6 +45,89 @@ export interface DoctorReport {
   readonly checks: readonly CheckResult[];
   readonly summary: Record<'total' | DoctorStatus, number>;
   readonly exitCode: number;
+}
+
+const ALL_STATUSES: readonly DoctorStatus[] = [
+  'PASS',
+  'FAIL',
+  'WARN',
+  'SKIP',
+  'MANUAL',
+  'N/A',
+  'ERROR',
+];
+
+export function buildDoctorSummary(
+  checks: readonly CheckResult[],
+): DoctorReport['summary'] {
+  return Object.fromEntries([
+    ['total', checks.length],
+    ...ALL_STATUSES.map((status) => [
+      status,
+      checks.filter((check) => check.status === status).length,
+    ]),
+  ]) as DoctorReport['summary'];
+}
+
+function allowedExitCodes(checks: readonly CheckResult[]): readonly number[] {
+  const incomplete = checks.some(
+    (check) => check.required && ['ERROR', 'SKIP', 'MANUAL'].includes(check.status),
+  );
+  const failed = checks.some((check) => check.required && check.status === 'FAIL');
+  const warned = checks.some((check) => check.status === 'WARN');
+  return incomplete ? [2] : failed ? [1] : warned ? [0, 1] : [0];
+}
+
+export function validateDoctorReportSemantics(
+  report: DoctorReport,
+  catalog: Catalog,
+  expectedRevision: string,
+): readonly string[] {
+  const errors: string[] = [];
+  if (report.context === 'summary') errors.push('summary reports cannot be inputs');
+  if (report.repoRevision !== expectedRevision)
+    errors.push('repository revision does not match the current checkout');
+  if (report.toolVersion !== DOCTOR_VERSION)
+    errors.push('Doctor tool version is incompatible');
+
+  const identifiers = report.checks.map((check) => check.id);
+  if (new Set(identifiers).size !== identifiers.length)
+    errors.push('report contains duplicate diagnostic identifiers');
+
+  const catalogById = new Map(catalog.checks.map((check) => [check.id, check]));
+  const expectedIdentifiers = catalog.checks
+    .filter(
+      (check) =>
+        check.contexts.includes(report.context) &&
+        check.profiles.includes(report.profile),
+    )
+    .map((check) => check.id);
+  const missingIdentifiers = expectedIdentifiers.filter(
+    (identifier) => !identifiers.includes(identifier),
+  );
+  if (missingIdentifiers.length > 0)
+    errors.push(`report is missing catalog checks: ${missingIdentifiers.join(', ')}`);
+
+  for (const check of report.checks) {
+    const definition = catalogById.get(check.id);
+    if (definition === undefined) {
+      errors.push(`unknown diagnostic identifier ${check.id}`);
+      continue;
+    }
+    if (!definition.contexts.includes(report.context))
+      errors.push(`${check.id} is incompatible with context ${report.context}`);
+    if (!definition.profiles.includes(report.profile))
+      errors.push(`${check.id} is incompatible with profile ${report.profile}`);
+    if (definition.required !== check.required)
+      errors.push(`${check.id} required flag differs from the catalog`);
+  }
+
+  const calculatedSummary = buildDoctorSummary(report.checks);
+  if (JSON.stringify(calculatedSummary) !== JSON.stringify(report.summary))
+    errors.push('summary counts do not match checks');
+  if (!allowedExitCodes(report.checks).includes(report.exitCode))
+    errors.push('exit code does not match required check results');
+  return errors;
 }
 
 function getRepositoryRevision(): string | null {
@@ -124,22 +209,7 @@ export class DoctorReporter {
   }
 
   public async finish(output: string, printJson = false): Promise<DoctorReport> {
-    const statuses: readonly DoctorStatus[] = [
-      'PASS',
-      'FAIL',
-      'WARN',
-      'SKIP',
-      'MANUAL',
-      'N/A',
-      'ERROR',
-    ];
-    const summary = Object.fromEntries([
-      ['total', this.#results.length],
-      ...statuses.map((status) => [
-        status,
-        this.#results.filter((check) => check.status === status).length,
-      ]),
-    ]) as DoctorReport['summary'];
+    const summary = buildDoctorSummary(this.#results);
     const incomplete = this.#results.some(
       (check) => check.required && ['ERROR', 'SKIP', 'MANUAL'].includes(check.status),
     );
