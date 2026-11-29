@@ -23,6 +23,11 @@ describe('public task contract', () => {
   });
 
   it('documents every public task context in machine-readable form', async () => {
+    const taskfile = await readFile(resolve(root, 'Taskfile.yml'), 'utf8');
+    const documentation = await readFile(
+      resolve(root, 'docs/command-contract.md'),
+      'utf8',
+    );
     const contract = JSON.parse(
       await readFile(resolve(root, 'docs/command-contract.json'), 'utf8'),
     ) as { commands: { command: string; context: string }[] };
@@ -31,8 +36,14 @@ describe('public task contract', () => {
     expect(commands).toContain('task test:smoke');
     expect(commands).toContain('task lab:validate');
     expect(commands).toContain('task doctor:report');
+    expect(commands).toContain('task compose:config');
     expect(commands).toContain('task compose:down');
     expect(contract.commands.every((entry) => entry.context.length > 0)).toBe(true);
+    for (const entry of contract.commands) {
+      const taskName = entry.command.replace(/^task /u, '');
+      expect(taskfile).toContain(`  ${taskName}:`);
+      expect(documentation).toContain(`\`${entry.command}\``);
+    }
   });
 
   it('validates the first-contribution structure without Python', async () => {

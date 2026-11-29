@@ -113,9 +113,10 @@ lifecycle, application, MySQL, diagnostics, Chromium rendering, and local
 signing are verified on the available WSL 2 environment. Real VS Code
 GUI/agent forwarding and Windows Native execution remain separate gates.
 Rootless Podman build and Compose runtime are verified independently, while
-Podman-backed Dev Containers remain untested. Until the manual gates are
-evidenced, the signed `v0.1.0-rc.1` tag—not a stable tag—describes the verified
-scope.
+Podman-backed Dev Containers remain untested. The textbook reference revision
+is the annotated, signed `v0.1.0-rc.2` tag; `v0.1.0-rc.1` remains a historical
+pre-E1.2 checkpoint. No stable tag is justified until the manual gates are
+evidenced.
 
 The complete owner procedure is
 [`docs/acceptance/manual-windows-wsl.md`](docs/acceptance/manual-windows-wsl.md).

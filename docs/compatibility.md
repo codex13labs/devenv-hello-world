@@ -36,8 +36,9 @@ difference; it is not evidence of Podman Dev Container or VS Code support.
 - Isolated Chromium acceptance does not certify VS Code GUI port forwarding or
   a Windows browser launched from the Ports panel.
 - Windows PowerShell 5.1/7 behavior is not claimed until run on Windows Native.
-- GitHub Actions run `46165125942` passed the quality, Compose, Dev Container,
-  and Windows PowerShell jobs on the published `main` revision.
+- The protected E1.2 merge and subsequent pinned CI-action updates passed the
+  quality, Compose/browser, Dev Container, and Windows PowerShell jobs on
+  `main`; the reference package records the exact release run.
 - Local SSH signature verification is distinct from GitHub's **Verified** badge.
 - Doctor does not infer that a configured nonempty name/email is the owner's
   intended public identity.
