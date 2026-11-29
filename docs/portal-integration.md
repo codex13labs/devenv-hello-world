@@ -5,11 +5,11 @@
 - canonical repository: `https://github.com/codex13labs/devenv-hello-world`
 - canonical SSH clone: `git@github.com:codex13labs/devenv-hello-world.git`
 - workspace: `devenv-hello-world.code-workspace`
-- currently published candidate: signed `v0.1.0-rc.1`
-- recommended E1.2 tutorial revision: the post-merge `main` commit of the E1.2
-  pull request; record its immutable SHA before publishing
-- planned next candidate: `v0.1.0-rc.2`, deferred until the protected PR is
-  merged and its required CI checks pass
+- reference candidate: annotated, signed `v0.1.0-rc.2`
+- recommended tutorial revision: `v0.1.0-rc.2`; resolve and record its peeled
+  commit with `git rev-parse v0.1.0-rc.2^{}` in publication build metadata
+- historical candidate: `v0.1.0-rc.1` describes the pre-E1.2 baseline and must
+  not be used as the source for E1.2 command or screenshot instructions
 - application URL after forwarding: `http://localhost:3000`
 
 No verified Codex 13 Portal publication URL was present in the repository. The
@@ -138,5 +138,6 @@ validator, records real browser acceptance and screenshots, clarifies direct
 Compose versus VS Code lifecycle control, adds observed resource measurements,
 and provides the 25-step Polish owner acceptance handoff.
 
-Stable `v0.1.0` and `v0.1.0-rc.2` are intentionally not claimed by this feature
-branch. The external Portal repository is not modified by this contract.
+Stable `v0.1.0` remains intentionally withheld until the real Windows/WSL/VS
+Code acceptance procedure is evidenced. The external Portal repository is not
+modified by this contract.

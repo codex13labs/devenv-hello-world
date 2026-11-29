@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-rc.2] - 2026-11-29
+
 ### Added
 
 - Isolated real-Chromium acceptance for desktop/mobile rendering, persistent
@@ -24,6 +26,7 @@ All notable changes to this project are documented here. The format follows
 - Combined Doctor reports reject stale, malformed, semantically incomplete, or
   cross-profile evidence.
 - The first-contribution exercise uses the container-owned Node.js validator.
+- CI uses digest-pinned `actions/checkout` 7.0.1 and `actions/setup-node` 7.1.0.
 
 ## [0.1.0-rc.1] - 2026-11-28
 
@@ -52,4 +55,5 @@ All notable changes to this project are documented here. The format follows
   published commit's GitHub **Verified** status were exercised successfully.
 - Stable `v0.1.0` is intentionally withheld until those release gates pass.
 
+[0.1.0-rc.2]: https://github.com/codex13labs/devenv-hello-world/releases/tag/v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/codex13labs/devenv-hello-world/releases/tag/v0.1.0-rc.1

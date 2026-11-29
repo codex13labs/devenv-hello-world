@@ -119,6 +119,14 @@
       "exit": "0 compatible ready evidence; 1 selected source failure; 2 missing or incompatible evidence"
     },
     {
+      "command": "task compose:config",
+      "context": "docker-or-podman-host-direct-stack",
+      "runtime": "compose-provider",
+      "shell": "host-shell",
+      "mutates": false,
+      "exit": "provider exit code after resolving and validating the committed Compose model"
+    },
+    {
       "command": "task compose:status",
       "context": "docker-or-podman-host-direct-stack",
       "runtime": "compose-provider",

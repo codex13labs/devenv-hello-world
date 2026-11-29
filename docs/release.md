@@ -28,10 +28,11 @@ the stable annotated signed tag, push that one explicit ref, and verify its
 remote object and peeled commit. Do not move or replace published tags. This
 iteration does not create a GitHub Release or deploy a service.
 
-E1.2 work remains on a protected feature branch until its pull request passes
-the four required checks and is merged through governance. Prepare
-`v0.1.0-rc.2` notes, but create its annotated signed tag only from the eligible
-post-merge `main` commit. Never tag the feature branch as the canonical release.
+E1.2 was squash-merged through the protected workflow after all four required
+checks passed. The reference-baseline documentation and dependency-action
+updates must follow the same workflow. Create the annotated, signed
+`v0.1.0-rc.2` tag only from the resulting eligible `main` commit, verify its
+peeled commit locally and through the remote, and never move the published tag.
 
 ## Recommended GitHub settings
 

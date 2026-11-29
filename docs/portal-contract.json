@@ -1,13 +1,18 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "repository": "https://github.com/codex13labs/devenv-hello-world",
   "cloneSsh": "git@github.com:codex13labs/devenv-hello-world.git",
   "workspace": "devenv-hello-world.code-workspace",
-  "currentReleaseCandidate": "v0.1.0-rc.1",
-  "recommendedTutorialRevision": "post-merge E1.2 main commit SHA",
-  "nextReleaseCandidate": {
+  "currentReleaseCandidate": "v0.1.0-rc.2",
+  "recommendedTutorialRevision": "v0.1.0-rc.2",
+  "referenceRevision": {
+    "type": "annotated-signed-tag",
     "name": "v0.1.0-rc.2",
-    "status": "deferred-until-protected-pr-merge"
+    "resolveCommitWith": "git rev-parse v0.1.0-rc.2^{}"
+  },
+  "stableRelease": {
+    "name": "v0.1.0",
+    "status": "blocked-on-real-windows-wsl-vscode-acceptance"
   },
   "application": {
     "port": 3000,

@@ -66,10 +66,11 @@ MySQL outage/recovery, and responsive stacking. This does not claim a manual
 screen-reader run or a Windows browser launched through VS Code's Ports panel;
 those remain in `docs/acceptance/manual-windows-wsl.md`.
 
-GitHub Actions run `46165125942` passed all four jobs for quality, Docker
-Compose, the Dev Container lifecycle, and Windows PowerShell parsing. The
-ignored review package records final reference and release-tag evidence that
-is necessarily produced after the tracked release commit.
+The protected E1.2 merge and both CI-action update pull requests passed all four
+required jobs for quality, Docker Compose/browser acceptance, the Dev Container
+lifecycle, and Windows PowerShell. The ignored reference-baseline package
+records the exact final main run and release-tag evidence produced after the
+tracked release commit.
 
 ## Manual release checklist
 
@@ -79,7 +80,7 @@ is necessarily produced after the tracked release commit.
    signature checks pass without copying a private key.
 3. Run `task dev`, open the VS Code-forwarded port in the Windows browser,
    increment and refresh, then edit/restore the greeting and observe restart.
-4. Inspect the pushed signed commit and `v0.1.0-rc.1` tag on GitHub for
+4. Inspect the pushed signed commit and `v0.1.0-rc.2` tag on GitHub for
    **Verified** status and confirm the remote CI run passes.
 5. Exercise the PowerShell host and workflow entrypoints on supported Windows
    Native if that profile is to be advertised as verified.

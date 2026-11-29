@@ -6,8 +6,13 @@ project assets intended for the Codex 13 publication.
 
 ## Capture environment
 
-- baseline: `v0.1.0-rc.1` / `5b4ce11bedb51ba9b71fdf48106c74fbb96c656e`
-- source: the commit containing this manifest
+- implementation baseline: `v0.1.0-rc.1` /
+  `5b4ce11bedb51ba9b71fdf48106c74fbb96c656e`
+- capture source: E1.2 commit
+  `d31ee4c4a995f545caf36058cc31e9dd3d1ac13d`; the PNG blobs were unchanged by
+  the remaining E1.2 work, its squash merge, and the later CI-action updates
+- publication revision: annotated, signed `v0.1.0-rc.2`; verify the exact peeled
+  commit and image blob inventory from the reference-baseline review package
 - browser runner: Playwright `1.64.1`, Chromium from the digest-pinned Noble image
 - application: Node.js `v26.13.1`, Fastify `5.12.8`, MySQL `8.4.8`
 - desktop viewport: `1440 × 1024`; full-page output: `1440 × 1250`
